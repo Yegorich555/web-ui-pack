@@ -183,23 +183,36 @@ export default class WUPLevelControl<
   /** Called when user presses pointer on input (to drag thumb) */
   protected gotPointerDown(): void {
     this._isDragging = true;
-    const end = (): void => {
+    const end = (e: PointerEvent): void => {
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
       this._isDragging = false;
-      this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
+      if (e.type === "pointerup" && this.$isEmpty) {
+        this.gotInput(e); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
+      } else {
+        this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
+      }
     };
     window.addEventListener("pointerup", end, { passive: true });
     window.addEventListener("pointercancel", end, { passive: true });
   }
 
+  protected override gotKeyDown(e: KeyboardEvent): void {
+    super.gotKeyDown(e);
+    const k = e.key;
+    const isMove = k.startsWith("Arrow") || k.startsWith("Page") || k === "Home" || k === "End";
+    // value is empty & key doesn't change input.value (Home at `from`) => event `input` isn't fired: so select current position
+    isMove && this.$isEmpty && !e.defaultPrevented && setTimeout(() => this.$isEmpty && this.gotInput(e)); // timeout to wait for event `input`
+  }
+
   /** Called when user changes value via pointer or keyboard */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected gotInput(e: Event): void {
     if (this.$isReadOnly) {
       this.renderLevel(this.$value); // rollback changes of browser: attr [readonly] isn't supported by input[type=range]
     } else {
       const { min, max } = this._opts;
-      const raw = (e.target as HTMLInputElement).valueAsNumber;
+      const raw = this.$refInput.valueAsNumber;
       let v = raw;
       if (min != null && v < min) {
         v = min;
