@@ -61,13 +61,18 @@
     flex: 1 1 100%; // always new line
     height: var(--ctrl-level-h);
     border-radius: 999px;
+    --dir: right; // the same as fill & input[type=range]: from inline-start
     /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
     background: linear-gradient(
-      to right,
+      to var(--dir),
       var(--ctrl-level-off) var(--min, 0%),
       var(--ctrl-level-bg) var(--min, 0%) var(--max, 100%),
       var(--ctrl-level-off) var(--max, 100%)
     );
+  }
+
+  &:dir(rtl) [track] {
+    --dir: left;
   }
 
   // input is transparent over the track: it's wider by thumb size because thumb center can't reach edges of input

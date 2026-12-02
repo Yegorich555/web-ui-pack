@@ -1,7 +1,6 @@
 
 # Review findings (2026-12-02)
 
-4. RTL: restricted zones (`min`/`max`) are drawn on the wrong side: track gradient is hard-coded `to right` but fill uses `inset-inline-start` and native range runs right-to-left with `dir=rtl`. Fix: `to left` for RTL (`:host(:dir(rtl))`)
 5. Readonly form doesn't turn control into progress bar: thumb/halo/cursor rules match only own `&[readonly]`, but `<wup-form readonly>` sets attr on form (`gotInput` rolls back changes via `$isReadOnly`) => thumb with hover/focus halo is visible but dragging does nothing. Fix: add `[readonly] &` next to `&[readonly]` (like `[disabled] &` in baseControl.scss)
 6. Decreasing key can increase value: `gotInput` clamps raw to `min` even if current `$value` (set via API) is already less than `min`. Ex: min=10, `$value = 5` => ArrowLeft => raw=4 => value jumps to 10. The same for `max` & ArrowRight. Fix: clamp only in the direction of user move (compare with current `$value`)
 7. Nit. `w-initvalue` silently accepts garbage: `parse` uses `Number.parseFloat` (reads numeric prefix) => `w-initvalue="50px"` or storage `"7e"` gives 50 / 7 without error while `w-min="50px"` throws 'Expected number'. Fix: `+text` (reject empty string)
