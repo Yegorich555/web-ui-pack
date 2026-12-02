@@ -1,8 +1,4 @@
 
-# Review findings (2026-12-02)
-
-10. Nit. Screen-readers can get value different from visible: native input sanitizes `input.value` to from/to/step => `aria-valuenow` follows snapped value but `aria-valuetext` & fill use raw `$value`. Ex: step=5, `$value = 12` => `aria-valuenow=10`, text `12%`. Fix: set `aria-valuenow` from `$value` explicitly OR document it
-
 # Suggestions
 
 2. Value bubble (tooltip) over the thumb while dragging: reuse `WUPPopupElement`

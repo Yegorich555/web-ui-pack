@@ -267,6 +267,8 @@ export default class WUPLevelControl<
   protected renderLevel(v: number | undefined): void {
     const i = this.$refInput;
     i.value = (v ?? this._opts.from).toString(); // browser fits it to from, to, step itself
+    // otherwise screen-readers get value fitted by browser (value 12 with step 5 => 10)
+    v == null ? i.removeAttribute("aria-valuenow") : i.setAttribute("aria-valuenow", v.toString());
     this.renderBar(v);
     this.setAttr.call(i, "aria-valuetext", this.$refValue.textContent);
   }
