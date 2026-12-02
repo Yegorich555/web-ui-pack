@@ -193,8 +193,8 @@ export default class WUPLevelControl<
   protected gotPointerDown(): void {
     this._isDragging = true;
     const end = (e: PointerEvent): void => {
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
+      r1();
+      r2();
       this._isDragging = false;
       if (e.type === "pointerup" && this.$isEmpty) {
         this.gotInput(); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
@@ -202,8 +202,8 @@ export default class WUPLevelControl<
         this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
       }
     };
-    window.addEventListener("pointerup", end, { passive: true });
-    window.addEventListener("pointercancel", end, { passive: true });
+    const r1 = this.appendEvent(document, "pointerup", end);
+    const r2 = this.appendEvent(document, "pointercancel", end);
   }
 
   protected override gotKeyDown(e: KeyboardEvent): void {
@@ -290,6 +290,12 @@ export default class WUPLevelControl<
     max != null ? s.setProperty("--max", `${fitPercent(this.toPercent(max))}%`) : s.removeProperty("--max");
 
     this.renderLevel(this.$value);
+  }
+
+  protected override gotRemoved(): void {
+    super.gotRemoved(); // removes listeners of dragging
+    this._isDragging = false;
+    clearTimeout(this.#declineTimer);
   }
 
   override gotFormChanges(propsChanged: Array<keyof WUP.Form.Options> | null): void {
