@@ -1,0 +1,102 @@
+import Page from "src/elements/page";
+import { WUPLevelControl } from "web-ui-pack";
+import MyLink from "src/elements/myLink";
+import stylesCom from "./controls.scss";
+import styles from "./level.scss";
+
+WUPLevelControl.$use();
+
+(window as any).myLevelValidations = { min: 20, max: 80 } as WUP.Level.Options["validations"];
+
+export default function LevelControlView() {
+  return (
+    <Page
+      header="LevelControl"
+      link="src/controls/level.ts"
+      features={[
+        "Slider (range) based on native input[type=range]: built-in keyboard (Arrows, PageUp/Down, Home/End) & screen-readers support",
+        "Readonly mode as progress bar",
+        "Options from, to (values at start/end of bar), step",
+        "Options min, max: user can't select value outside (physically restricted)",
+        "Built-in validations (required, min, max)",
+        "Easy to change size & colors via css-variables (ctrl-level-h...)",
+        "Custom text of value (override renderValue)",
+        "Ability to save value to localStorage, sessionStorage, URL (options storageKey & storage)",
+      ]}
+      details={{
+        tag: "wup-level",
+        linkDemo: "demo/src/components/controls/level.tsx",
+        cssVarAlt: new Map([["--ctrl-icon-img", "Used several times for btn-clear, error-list etc."]]),
+      }}
+    >
+      <wup-form
+        ref={(el) => {
+          if (el) {
+            el.$onSubmit = (e) => console.warn("submitted model", e.detail.model);
+          }
+        }}
+        w-autoFocus
+      >
+        <wup-level //
+          w-name="level"
+          w-label="Level"
+          w-initValue={50}
+          w-from={0}
+          w-to={100}
+          w-min={10}
+          w-max={90}
+          w-step={1}
+        />
+        <div className={stylesCom.group}>
+          <wup-level w-name="readonly" readonly w-initValue={59} />
+          <wup-level w-name="disabled" disabled w-initValue={30} />
+          <wup-level w-name="empty" />
+        </div>
+        <wup-level w-name="step" w-label="Step 10" w-step={10} w-initValue={40} />
+        <wup-level
+          w-name="minMax"
+          w-label="With min 20 & max 80 (user can't select value outside: it's shown & rolled back)"
+          w-min={20}
+          w-max={80}
+          w-initValue={50}
+        />
+        <wup-level
+          w-name="validations"
+          w-label="With validations min 20 & max 80 (user can select invalid value)"
+          w-validations="window.myLevelValidations"
+          w-initValue={50}
+        />
+        <wup-level
+          w-name="temperature"
+          w-label="From -10, to 40, step 0.5 & custom text (override renderValue)"
+          w-from={-10}
+          w-to={40}
+          w-step={0.5}
+          w-initValue={21.5}
+          ref={(el) => {
+            if (el) {
+              el.renderValue = (lbl, _perc, v) => {
+                lbl.textContent = v === undefined ? "" : `${v} °C`;
+              };
+            }
+          }}
+        />
+        <wup-level //
+          w-name="saveUrlLevel"
+          w-label="With saving to URL (see $options.storageKey & storage)"
+          w-storageKey="true"
+          w-storage="url"
+        />
+        <section>
+          <h3>Customized</h3>
+          <small>
+            See details in <MyLink href="/demo/src/components/controls/level.scss">demo/src...</MyLink>
+          </small>
+          <wup-level class={styles.progress} w-name="completionRate" readonly w-initValue={59} />
+          <wup-level class={styles.thick} w-name="volume" w-initValue={70} />
+        </section>
+        <button type="submit">Submit</button>
+      </wup-form>
+    </Page>
+  );
+}

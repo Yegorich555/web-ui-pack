@@ -1,0 +1,20 @@
+// readonly progress bar: thick bar without thumb & bigger value
+.progress {
+  --ctrl-level-h: 10px;
+  --ctrl-level: #00a0b8;
+
+  [value] {
+    font-size: 1.4em;
+    line-height: 1;
+  }
+}
+
+.thick {
+  --ctrl-level-h: 1em;
+  --ctrl-level-thumb: 1.6em;
+  --ctrl-level-thumb-bg: #fff;
+
+  [fill]:after {
+    box-shadow: 0 1px 4px 0 #0005;
+  }
+}

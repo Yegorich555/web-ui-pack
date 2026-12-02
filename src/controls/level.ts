@@ -1,0 +1,280 @@
+import { AttributeMap, AttributeTypes, inheritDefaults } from "../baseElement";
+import { mathScaleValue } from "../helpers/math";
+import WUPBaseControl, { SetValueReasons } from "./baseControl";
+
+const tagName = "wup-level";
+declare global {
+  namespace WUP.Level {
+    interface EventMap extends WUP.BaseControl.EventMap {}
+    interface ValidityMap extends WUP.BaseControl.ValidityMap {
+      /** If $value < pointed shows message 'Min value is {x}' */
+      min: number;
+      /** If $value > pointed shows message 'Max value is {x}' */
+      max: number;
+    }
+    interface NewOptions {
+      /** Value at the start of bar
+       * @defaultValue 0 */
+      from: number;
+      /** Value at the end of bar
+       * @defaultValue 100 */
+      to: number;
+      /** User can't select value less than min (physically restricted): user input is shown for a while and rolled back to min
+       * but validations.min - allows to select invalid value and shows error
+       * @defaultValue null */
+      min: number | null;
+      /** User can't select value more than max (physically restricted): user input is shown for a while and rolled back to max
+       * but validations.max - allows to select invalid value and shows error
+       * @defaultValue null */
+      max: number | null;
+      /** Increment of value changed by user (keyboard/pointer); value set via API isn't rounded
+       * @defaultValue 1 */
+      step: number;
+    }
+    interface Options<T = number, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
+    interface JSXProps<C = WUPLevelControl> extends WUP.BaseControl.JSXProps<C>, WUP.Base.OnlyNames<NewOptions> {
+      /** Value at the start of bar
+       * @defaultValue 0 */
+      "w-from"?: number;
+      /** Value at the end of bar
+       * @defaultValue 100 */
+      "w-to"?: number;
+      /** User can't select value less than min */
+      "w-min"?: number;
+      /** User can't select value more than max */
+      "w-max"?: number;
+      /** Increment of value changed by user (keyboard/pointer);
+       * @defaultValue 1 */
+      "w-step"?: number;
+    }
+  }
+
+  interface HTMLElementTagNameMap {
+    [tagName]: WUPLevelControl; // add element to document.createElement
+  }
+}
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      /** Form-control with level bar (slider/range); in readonly mode it's progress bar
+       *  @see demo {@link https://yegorich555.github.io/web-ui-pack/control/level}
+       *  @see {@link WUPLevelControl} */
+      [tagName]: WUP.Base.ReactHTML<WUPLevelControl> & WUP.Level.JSXProps; // add element to tsx/jsx intellisense (react)
+    }
+  }
+}
+
+// @ts-ignore - because Preact & React can't work together
+declare module "preact/jsx-runtime" {
+  namespace JSX {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface HTMLAttributes<RefType> {}
+    interface IntrinsicElements {
+      /** Form-control with level bar (slider/range); in readonly mode it's progress bar
+       *  @see demo {@link https://yegorich555.github.io/web-ui-pack/control/level}
+       *  @see {@link WUPLevelControl} */
+      [tagName]: HTMLAttributes<WUPLevelControl> & WUP.Level.JSXProps; // add element to tsx/jsx intellisense (preact)
+    }
+  }
+}
+
+/** Form-control with level bar (slider/range); in readonly mode it's progress bar
+ * @see demo {@link https://yegorich555.github.io/web-ui-pack/control/level}
+ * @example
+  const el = document.createElement("wup-level");
+  el.$options.name = "volume";
+  el.$options.step = 5;
+  el.$options.min = 10; // user can't select less than 10
+  el.$initValue = 50;
+  const form = document.body.appendChild(document.createElement("wup-form"));
+  form.appendChild(el);
+  // or HTML
+  <wup-form>
+    <wup-level w-name="volume" w-step="5" w-min="10" w-initvalue="50"/>
+  </wup-form>;
+ * @tutorial innerHTML @example
+ * <label>
+ *    <strong>{$options.label}</strong>
+ *    <span value aria-hidden>50%</span>
+ *    <span track>
+ *      <input type='range'/>
+ *      <span fill></span>
+ *    </span>
+ * </label> */
+export default class WUPLevelControl<
+  TOptions extends WUP.Level.Options = WUP.Level.Options,
+  EventMap extends WUP.Level.EventMap = WUP.Level.EventMap
+> extends WUPBaseControl<number, TOptions, EventMap> {
+  #ctr = this.constructor as typeof WUPLevelControl;
+
+  static get $styleRoot(): string {
+    return "";
+  }
+
+  static get $style(): string {
+    return super.$style;
+  }
+
+  static get mappedAttributes(): Record<string, AttributeMap> {
+    const m = super.mappedAttributes;
+    m.min.type = AttributeTypes.number;
+    m.max.type = AttributeTypes.number;
+    return m;
+  }
+
+  static $defaults: WUP.Level.Options = inheritDefaults(WUPBaseControl.$defaults, {
+    validationRules: inheritDefaults(WUPBaseControl.$defaults.validationRules, {
+      min: (v, setV) => (v == null || v < setV) && __wupln(`Min value is ${setV}`, "validation"),
+      max: (v, setV) => (v == null || v > setV) && __wupln(`Max value is ${setV}`, "validation"),
+    }),
+    from: 0,
+    to: 100,
+    min: null,
+    max: null,
+    step: 1,
+  });
+
+  /** Reference to element with text of value (visible part; screen-readers get it via `aria-valuetext`) */
+  $refValue = document.createElement("span");
+  /** Reference to background bar (from `options.from` to `options.to`) */
+  $refTrack = document.createElement("span");
+  /** Reference to filled part of bar (from `options.from` to current value) */
+  $refFill = document.createElement("span");
+
+  override parse(text: string): number | undefined {
+    const v = Number.parseFloat(text);
+    return Number.isFinite(v) ? v : undefined;
+  }
+
+  protected override renderControl(): void {
+    const i = this.$refInput;
+    i.id = this.#ctr.$uniqueId;
+    i.type = "range";
+    const lbl = this.$refLabel;
+    lbl.setAttribute("for", i.id);
+    lbl.appendChild(this.$refTitle);
+
+    const v = lbl.appendChild(this.$refValue);
+    v.setAttribute("value", "");
+    v.setAttribute("aria-hidden", true); // input announces it via aria-valuetext
+
+    const t = lbl.appendChild(this.$refTrack);
+    t.setAttribute("track", "");
+    t.appendChild(i);
+    t.appendChild(this.$refFill).setAttribute("fill", "");
+    this.appendChild(lbl);
+  }
+
+  protected override gotReady(): void {
+    super.gotReady();
+    const i = this.$refInput;
+    i.oninput = (e) => this.gotInput(e);
+    i.onpointerdown = () => this.gotPointerDown();
+  }
+
+  /** True while user holds pointer on input (drags thumb) */
+  _isDragging?: boolean;
+  /** Called when user presses pointer on input (to drag thumb) */
+  protected gotPointerDown(): void {
+    this._isDragging = true;
+    const end = (): void => {
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      this._isDragging = false;
+      this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
+    };
+    window.addEventListener("pointerup", end, { passive: true });
+    window.addEventListener("pointercancel", end, { passive: true });
+  }
+
+  /** Called when user changes value via pointer or keyboard */
+  protected gotInput(e: Event): void {
+    if (this.$isReadOnly) {
+      this.renderLevel(this.$value); // rollback changes of browser: attr [readonly] isn't supported by input[type=range]
+    } else {
+      const { min, max } = this._opts;
+      const raw = (e.target as HTMLInputElement).valueAsNumber;
+      let v = raw;
+      if (min != null && v < min) {
+        v = min;
+      } else if (max != null && v > max) {
+        v = max;
+      }
+      this.setValue(v, SetValueReasons.userInput);
+      raw !== v && this.declineInput(raw);
+    }
+  }
+
+  #declineTimer?: ReturnType<typeof setTimeout>;
+  /** Shows value restricted by options min/max for a while and rolls back to the nearest allowed (already applied to $value)
+   *  so user sees that input works but value isn't allowed; rollback happens on pointer release OR after 300ms for keyboard */
+  protected declineInput(raw: number): void {
+    this.renderBar(raw); // WARN: aria-valuetext isn't changed: screen-readers announce only allowed value
+    clearTimeout(this.#declineTimer);
+    if (!this._isDragging) {
+      this.#declineTimer = setTimeout(() => this.renderLevel(this.$value), 300);
+    }
+  }
+
+  /** Called when need to update bar & text according to value */
+  protected renderLevel(v: number | undefined): void {
+    const i = this.$refInput;
+    i.value = (v ?? this._opts.from).toString(); // browser fits it to from, to, step itself
+    this.renderBar(v);
+    this.setAttr.call(i, "aria-valuetext", this.$refValue.textContent);
+  }
+
+  /** Called when need to update visible part: filled bar & text of value */
+  protected renderBar(v: number | undefined): void {
+    const perc = v === undefined ? 0 : this.toPercent(v);
+    this.$refFill.style.width = `${fitPercent(perc)}%`;
+    this.renderValue(this.$refValue, perc, v);
+  }
+
+  /** Returns position of value on the bar in percents (not fitted to 0..100) */
+  toPercent(v: number): number {
+    return mathScaleValue(v, this._opts.from, this._opts.to, 0, 100) || 0; // NaN when from === to
+  }
+
+  /** Called every time when value is changed to update text of value (visible & announced by screen-readers) */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  renderValue(el: HTMLElement, percent: number, value: number | undefined): void {
+    el.textContent = value === undefined ? "" : `${Math.round(percent)}%`;
+  }
+
+  protected override setValue(v: number | undefined, reason: SetValueReasons): boolean | null {
+    const r = super.setValue(v, reason);
+    this.renderLevel(v);
+    return r;
+  }
+
+  protected override gotChanges(propsChanged: Array<keyof WUP.Level.Options | any> | null): void {
+    super.gotChanges(propsChanged as any);
+
+    const { from, to, min, max, step } = this._opts;
+    const i = this.$refInput;
+    i.min = from.toString();
+    i.max = to.toString();
+    i.step = step > 0 ? step.toString() : "any";
+
+    // restricted parts of bar
+    const s = this.$refTrack.style;
+    min != null ? s.setProperty("--min", `${fitPercent(this.toPercent(min))}%`) : s.removeProperty("--min");
+    max != null ? s.setProperty("--max", `${fitPercent(this.toPercent(max))}%`) : s.removeProperty("--max");
+
+    this.renderLevel(this.$value);
+  }
+
+  override gotFormChanges(propsChanged: Array<keyof WUP.Form.Options> | null): void {
+    super.gotFormChanges(propsChanged);
+    this.setAttr.call(this.$refInput, "aria-readonly", this.$isReadOnly);
+  }
+}
+
+customElements.define(tagName, WUPLevelControl);
+
+/** Returns percent fitted to 0..100 */
+function fitPercent(perc: number): number {
+  return Math.min(Math.max(perc, 0), 100);
+}

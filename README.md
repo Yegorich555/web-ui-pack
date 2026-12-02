@@ -102,7 +102,7 @@ It's developed with [Typescript](https://www.typescriptlang.org/) and has huge b
           - [ ] DateTimeControl
           - [ ] DateRangeControl
     - [x] [CalendarControl](src/controls/calendar.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/calendar)
-    - [ ] SliderControl (progress bar)
+    - [x] [LevelControl (slider/range, progress bar)](src/controls/level.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/level)
     - [ ] FileControl
     - [ ] ImageControl (AvatarEditor)
     - [ ] ColorControl (ColorPicker)

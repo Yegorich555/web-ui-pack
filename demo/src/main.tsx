@@ -29,6 +29,7 @@ import DateControlView from "./components/controls/date";
 import TimeControlView from "./components/controls/time";
 import DateTimeView from "./components/controls/dateTime";
 import NumberControlView from "./components/controls/number";
+import LevelControlView from "./components/controls/level";
 import FAQView from "./components/FAQView";
 import SelectManyControlView from "./components/controls/selectMany";
 import MyLink from "./elements/myLink";
@@ -72,6 +73,7 @@ const routes: IRoute[] = [
   { path: "control/textRich", el: TextRichControlView, isNested: true },
   { path: "control/password", el: PasswordControlView, isNested: true },
   { path: "control/number", el: NumberControlView, isNested: true },
+  { path: "control/level", el: LevelControlView, isNested: true },
   { path: "control/switch", el: SwitchControlView, isNested: true },
   { path: "control/check", el: CheckControlView, isNested: true },
   { path: "control/checkTree", el: CheckTreeControlView, isNested: true },

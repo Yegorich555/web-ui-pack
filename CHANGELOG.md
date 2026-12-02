@@ -4,6 +4,10 @@
 
 ## 1.3.1 (\_\_\_)
 
+### New Features
+
+- [LevelControl](src/controls/level.ts)
+
 ### Fixes & Improvements
 
 - [ModalElement](src/modalElement.ts). _XSS: html of confirm question is rendered (`$showConfirm({ question })` & attr `[w-confirm]`; scripts of `<img onerror>` are executed)_
