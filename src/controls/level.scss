@@ -11,6 +11,9 @@
   --ctrl-level-halo: #0001;
 
   [wupdark] {
+    // redeclared: otherwise values computed on :root are inherited (with light --ctrl-selected)
+    --ctrl-level: var(--ctrl-selected);
+    --ctrl-level-thumb-bg: var(--ctrl-level);
     --ctrl-level-bg: #ffffff26;
     --ctrl-level-off: #ffffff0d;
     --ctrl-level-halo: #fff2;

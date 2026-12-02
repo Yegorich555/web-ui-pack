@@ -116,6 +116,11 @@ export default class WUPLevelControl<
     return super.$style;
   }
 
+  /** Returns true if value is empty; `null` is empty also (it comes from form models via API) */
+  static override $isEmpty(v: unknown): boolean {
+    return v == null;
+  }
+
   static get mappedAttributes(): Record<string, AttributeMap> {
     const m = super.mappedAttributes;
     m.min.type = AttributeTypes.number;
@@ -227,7 +232,7 @@ export default class WUPLevelControl<
 
   /** Called when need to update visible part: filled bar & text of value */
   protected renderBar(v: number | undefined): void {
-    const perc = v === undefined ? 0 : this.toPercent(v);
+    const perc = v == null ? 0 : this.toPercent(v);
     this.$refFill.style.width = `${fitPercent(perc)}%`;
     this.renderValue(this.$refValue, perc, v);
   }
@@ -240,7 +245,7 @@ export default class WUPLevelControl<
   /** Called every time when value is changed to update text of value (visible & announced by screen-readers) */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   renderValue(el: HTMLElement, percent: number, value: number | undefined): void {
-    el.textContent = value === undefined ? "" : `${Math.round(percent)}%`;
+    el.textContent = value == null ? "" : `${Math.round(percent)}%`;
   }
 
   protected override setValue(v: number | undefined, reason: SetValueReasons): boolean | null {
