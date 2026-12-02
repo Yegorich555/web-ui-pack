@@ -1089,6 +1089,10 @@
           "description": "Increment of value changed by user (keyboard/pointer); value set via API isn't rounded @defaultValue 1"
         },
         {
+          "name": "w-debouncems",
+          "description": "Time to wait for user finishes dragging/pressing keys to start validate and provide $change event (bar & text are updated immediately) @defaultValue 0"
+        },
+        {
           "name": "w-initvalue",
           "description": "Default value in number representation"
         },

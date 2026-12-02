@@ -1,12 +1,10 @@
 
 # Review findings (2026-12-02)
 
-9. Nit. Every pixel of drag is a full user change: each `input` event => `setValue(userInput)` => `$change`, validation, storage write (see Suggestions 1). Ex: from=0, to=1000, step=1 with storageKey => hundreds of `$change` events & localStorage writes per drag + syncing other controls with the same key. Fix: commit on `change` (release) and only render on `input` OR throttle
 10. Nit. Screen-readers can get value different from visible: native input sanitizes `input.value` to from/to/step => `aria-valuenow` follows snapped value but `aria-valuetext` & fill use raw `$value`. Ex: step=5, `$value = 12` => `aria-valuenow=10`, text `12%`. Fix: set `aria-valuenow` from `$value` explicitly OR document it
 
 # Suggestions
 
-1. `$change` fires on every drag step (`input` event) => with `storageKey` it writes to storage on every step. Options: fire it on release only (`change` event) OR debounce it
 2. Value bubble (tooltip) over the thumb while dragging: reuse `WUPPopupElement`
 3. Tick marks: option `marks` OR `<datalist>`; value can snap to them
 4. Two-thumb range: like Date `multiple: "range"` => value `[a, b]`, two stacked inputs (`pointer-events` only on thumbs)

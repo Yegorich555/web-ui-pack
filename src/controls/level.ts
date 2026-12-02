@@ -30,6 +30,10 @@ declare global {
       /** Increment of value changed by user (keyboard/pointer); value set via API isn't rounded
        * @defaultValue 1 */
       step: number;
+      /** Debounce time to wait for user finishes dragging/pressing keys to start validate and provide $change event
+       * (bar & text are updated immediately)
+       * @defaultValue 0; */
+      debounceMs: number;
     }
     interface Options<T = number, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
     interface JSXProps<C = WUPLevelControl> extends WUP.BaseControl.JSXProps<C>, WUP.Base.OnlyNames<NewOptions> {
@@ -48,6 +52,9 @@ declare global {
       /** Increment of value changed by user (keyboard/pointer);
        * @defaultValue 1 */
       "w-step"?: number;
+      /** Debounce time to wait for user finishes dragging/pressing keys to start validate and provide $change event
+       * @defaultValue 0 */
+      "w-debounceMs"?: number;
     }
   }
 
@@ -140,6 +147,7 @@ export default class WUPLevelControl<
     min: null,
     max: null,
     step: 1,
+    debounceMs: 0,
   });
 
   /** Reference to element with text of value (visible part; screen-readers get it via `aria-valuetext`) */
@@ -199,7 +207,7 @@ export default class WUPLevelControl<
       if (e.type === "pointerup" && this.$isEmpty) {
         this.gotInput(); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
       } else {
-        this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
+        this.renderLevel(this.#next ?? this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
       }
     };
     const r1 = this.appendEvent(document, "pointerup", end);
@@ -227,10 +235,22 @@ export default class WUPLevelControl<
       } else if (max != null && v > max) {
         v = max;
       }
-      this.setValue(v, SetValueReasons.userInput);
+      this._validTimer && clearTimeout(this._validTimer);
+      clearTimeout(this.#inputTimer);
+      if (this._opts.debounceMs) {
+        this.#next = v;
+        this.renderLevel(v); // at once: $value is changed after $options.debounceMs
+        this.#inputTimer = setTimeout(() => this.setValue(v, SetValueReasons.userInput), this._opts.debounceMs);
+      } else {
+        this.setValue(v, SetValueReasons.userInput);
+      }
       raw !== v && this.declineInput(raw);
     }
   }
+
+  #inputTimer?: ReturnType<typeof setTimeout>;
+  /** Value selected by user but not applied yet (waits for $options.debounceMs) */
+  #next?: number;
 
   #declineTimer?: ReturnType<typeof setTimeout>;
   /** Shows value restricted by options min/max for a while and rolls back to the nearest allowed (already applied to $value)
@@ -239,7 +259,7 @@ export default class WUPLevelControl<
     this.renderBar(raw); // WARN: aria-valuetext isn't changed: screen-readers announce only allowed value
     clearTimeout(this.#declineTimer);
     if (!this._isDragging) {
-      this.#declineTimer = setTimeout(() => this.renderLevel(this.$value), 300);
+      this.#declineTimer = setTimeout(() => this.renderLevel(this.#next ?? this.$value), 300);
     }
   }
 
@@ -270,6 +290,8 @@ export default class WUPLevelControl<
   }
 
   protected override setValue(v: number | undefined, reason: SetValueReasons): boolean | null {
+    clearTimeout(this.#inputTimer); // value set via API cancels pending user input
+    this.#next = undefined;
     const r = super.setValue(v, reason);
     this.renderLevel(v);
     return r;
@@ -289,13 +311,15 @@ export default class WUPLevelControl<
     min != null ? s.setProperty("--min", `${fitPercent(this.toPercent(min))}%`) : s.removeProperty("--min");
     max != null ? s.setProperty("--max", `${fitPercent(this.toPercent(max))}%`) : s.removeProperty("--max");
 
-    this.renderLevel(this.$value);
+    this.renderLevel(this.#next ?? this.$value);
   }
 
   protected override gotRemoved(): void {
     super.gotRemoved(); // removes listeners of dragging
     this._isDragging = false;
     clearTimeout(this.#declineTimer);
+    clearTimeout(this.#inputTimer);
+    this.#next = undefined;
   }
 
   override gotFormChanges(propsChanged: Array<keyof WUP.Form.Options> | null): void {
