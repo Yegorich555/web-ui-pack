@@ -641,11 +641,11 @@
             },
             {
               "name": "w-min",
-              "description": "User can't select value less than min (physically restricted) but validations.min - allows to select invalid value and shows error"
+              "description": "User can't select value less than min (physically restricted) but validations.min - allows to select invalid value and shows error; empty string => null @defaultValue null"
             },
             {
               "name": "w-max",
-              "description": "User can't select value more than max (physically restricted) but validations.max - allows to select invalid value and shows error"
+              "description": "User can't select value more than max (physically restricted) but validations.max - allows to select invalid value and shows error; empty string => null @defaultValue null"
             },
             {
               "name": "w-step",

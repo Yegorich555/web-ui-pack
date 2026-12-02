@@ -39,10 +39,12 @@ declare global {
       /** Value at the end of bar
        * @defaultValue 100 */
       "w-to"?: number;
-      /** User can't select value less than min */
-      "w-min"?: number;
-      /** User can't select value more than max */
-      "w-max"?: number;
+      /** User can't select value less than min; empty string => null
+       * @defaultValue null */
+      "w-min"?: number | "";
+      /** User can't select value more than max; empty string => null
+       * @defaultValue null */
+      "w-max"?: number | "";
       /** Increment of value changed by user (keyboard/pointer);
        * @defaultValue 1 */
       "w-step"?: number;
@@ -147,6 +149,13 @@ export default class WUPLevelControl<
   /** Reference to filled part of bar (from `options.from` to current value) */
   $refFill = document.createElement("span");
 
+  override parseAttr(type: AttributeTypes, attrValue: string, propName: string, attrName: string): any {
+    if (attrValue === "" && (propName === "min" || propName === "max")) {
+      return null; // otherwise empty string is parsed as 0
+    }
+    return super.parseAttr(type, attrValue, propName, attrName);
+  }
+
   override parse(text: string): number | undefined {
     const v = Number.parseFloat(text);
     return Number.isFinite(v) ? v : undefined;
@@ -174,7 +183,7 @@ export default class WUPLevelControl<
   protected override gotReady(): void {
     super.gotReady();
     const i = this.$refInput;
-    i.oninput = (e) => this.gotInput(e);
+    i.oninput = () => this.gotInput();
     i.onpointerdown = () => this.gotPointerDown();
   }
 
@@ -188,7 +197,7 @@ export default class WUPLevelControl<
       window.removeEventListener("pointercancel", end);
       this._isDragging = false;
       if (e.type === "pointerup" && this.$isEmpty) {
-        this.gotInput(e); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
+        this.gotInput(); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
       } else {
         this.renderLevel(this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
       }
@@ -202,12 +211,11 @@ export default class WUPLevelControl<
     const k = e.key;
     const isMove = k.startsWith("Arrow") || k.startsWith("Page") || k === "Home" || k === "End";
     // value is empty & key doesn't change input.value (Home at `from`) => event `input` isn't fired: so select current position
-    isMove && this.$isEmpty && !e.defaultPrevented && setTimeout(() => this.$isEmpty && this.gotInput(e)); // timeout to wait for event `input`
+    isMove && this.$isEmpty && !e.defaultPrevented && setTimeout(() => this.$isEmpty && this.gotInput()); // timeout to wait for event `input`
   }
 
   /** Called when user changes value via pointer or keyboard */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  protected gotInput(e: Event): void {
+  protected gotInput(): void {
     if (this.$isReadOnly) {
       this.renderLevel(this.$value); // rollback changes of browser: attr [readonly] isn't supported by input[type=range]
     } else {

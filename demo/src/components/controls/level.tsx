@@ -43,8 +43,8 @@ export default function LevelControlView() {
           w-initValue={50}
           w-from={0}
           w-to={100}
-          w-min={10}
-          w-max={90}
+          w-min={0}
+          w-max={100}
           w-step={1}
         />
         <div className={stylesCom.group}>
