@@ -23,7 +23,8 @@
 :host {
   --thumb: var(--ctrl-level-thumb);
 
-  &[readonly] {
+  &[readonly],
+  [readonly] & {
     cursor: initial;
   }
 
@@ -135,7 +136,8 @@
     }
   }
 
-  &[readonly] [fill]:after {
+  &[readonly] [fill]:after,
+  [readonly] & [fill]:after {
     content: none;
   }
 
