@@ -10,6 +10,7 @@
 
 ### Fixes & Improvements
 
+- helper [onScroll](src/helpers/onScroll.ts). _Shift+wheel & horizontal scroll (touchpad) always scroll up: [NumberControl](src/controls/number.ts) increments value, [CalendarControl](src/controls/calendar.ts) & [TimeControl](src/controls/time.ts) scroll back_
 - [ModalElement](src/modalElement.ts). _XSS: html of confirm question is rendered (`$showConfirm({ question })` & attr `[w-confirm]`; scripts of `<img onerror>` are executed)_
 
 ## 1.3.0 (Nov 6, 2026)

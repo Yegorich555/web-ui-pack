@@ -374,6 +374,17 @@ describe("control.number", () => {
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.53);
+
+    // Shift+wheel: browser converts it into horizontal scroll
+    const shiftWheel = (deltaX) => new WheelEvent("wheel", { bubbles: true, cancelable: true, shiftKey: true, deltaX });
+    isPrevented = !el.dispatchEvent(shiftWheel(-100)); // scrollUp
+    expect(isPrevented).toBe(true);
+    await h.wait(1);
+    expect(el.$value).toBe(21.53);
+    isPrevented = !el.dispatchEvent(shiftWheel(100)); // scrollDown
+    expect(isPrevented).toBe(true);
+    await h.wait(1);
+    expect(el.$value).toBe(11.53);
     el.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift", bubbles: true, cancelable: true }));
 
     // Ctrl +100

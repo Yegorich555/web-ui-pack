@@ -29,8 +29,29 @@ describe("helper.onScroll", () => {
     expect(gotScroll).toBeCalledTimes(2);
     expect(gotScroll).lastCalledWith(-1);
 
-    opts.skip = () => true;
+    // Shift+wheel: browser converts it into horizontal scroll
     gotScroll.mockClear();
+    const shift = { bubbles: true, cancelable: true, shiftKey: true };
+    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaX: 100 })); // scrollDown
+    expect(isPrevented).toBe(true);
+    expect(gotScroll).lastCalledWith(1);
+    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaX: -100 })); // scrollUp
+    expect(isPrevented).toBe(true);
+    expect(gotScroll).lastCalledWith(-1);
+    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaY: 100 })); // scrollDown (not converted: macOS)
+    expect(isPrevented).toBe(true);
+    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).toBeCalledTimes(3);
+
+    // horizontal scroll (touchpad) is skipped
+    gotScroll.mockClear();
+    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaX: 100 }));
+    expect(isPrevented).toBe(false);
+    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift })); // no delta
+    expect(isPrevented).toBe(false);
+    expect(gotScroll).toBeCalledTimes(0);
+
+    opts.skip = () => true;
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
     expect(isPrevented).toBe(false);
     expect(gotScroll).toBeCalledTimes(0);

@@ -27,11 +27,13 @@ export default function onScroll(
     el,
     "wheel",
     (e) => {
-      if (options?.skip?.call(el, e, false)) {
+      // Shift+wheel is converted by browser into horizontal scroll; otherwise horizontal scroll (touchpad) is skipped
+      const delta = e.shiftKey ? e.deltaY || e.deltaX : e.deltaY;
+      if (!delta || options?.skip?.call(el, e, false)) {
         return;
       }
       e.preventDefault(); // prevent body scroll
-      callback(e.deltaY > 0 ? 1 : -1);
+      callback(delta > 0 ? 1 : -1);
     },
     { passive: false }
   );
