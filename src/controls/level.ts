@@ -1,5 +1,5 @@
 import { AttributeMap, AttributeTypes, inheritDefaults } from "../baseElement";
-import { mathScaleValue } from "../helpers/math";
+import { mathFixFP, mathScaleValue } from "../helpers/math";
 import WUPBaseControl, { SetValueReasons } from "./baseControl";
 
 const tagName = "wup-level";
@@ -263,19 +263,73 @@ export default class WUPLevelControl<
 
   protected override gotKeyDown(e: KeyboardEvent): void {
     super.gotKeyDown(e);
+    if (e.defaultPrevented || e.altKey) {
+      return; // Alt: browser shortcuts (Alt+ArrowLeft navigates back); there is no increment less than step
+    }
     const k = e.key;
-    const isMove = k.startsWith("Arrow") || k.startsWith("Page") || k === "Home" || k === "End";
-    // value is empty & key doesn't change input.value (Home at `from`) => event `input` isn't fired: so select current position
-    isMove && this.$isEmpty && !e.defaultPrevented && setTimeout(() => this.$isEmpty && this.gotInput()); // timeout to wait for event `input`
+    let d = 0;
+    switch (k) {
+      case "ArrowUp":
+        ++d;
+        break;
+      case "ArrowDown":
+        --d;
+        break;
+      case "ArrowRight":
+      case "ArrowLeft":
+        // the same as browser: Left/Right follow visual direction of horizontal bar
+        d = k === "ArrowRight" ? 1 : -1;
+        !this._opts.isVertical && getComputedStyle(this.$refTrack).direction === "rtl" && (d = -d);
+        break;
+      default:
+        break;
+    }
+    if (d) {
+      e.preventDefault(); // otherwise browser changes value itself
+      this.gotIncrement(d, e);
+    } else {
+      const isMove = k.startsWith("Page") || k === "Home" || k === "End";
+      // value is empty & key doesn't change input.value (Home at `from`) => event `input` isn't fired: so select current position
+      isMove && this.$isEmpty && setTimeout(() => this.$isEmpty && this.gotInput()); // timeout to wait for event `input`
+    }
   }
 
-  /** Called when user changes value via pointer or keyboard */
-  protected gotInput(): void {
+  protected override gotFocus(ev: FocusEvent): Array<() => void> {
+    const r = super.gotFocus(ev);
+    r.push(this.appendEvent(this, "wheel", (e) => this.gotWheel(e), { passive: false }));
+    return r;
+  }
+
+  /** Called on mouse wheel when control is focused: wheel up/down increments/decrements value */
+  protected gotWheel(e: WheelEvent): void {
+    // Shift+wheel is converted by browser into horizontal scroll; otherwise horizontal scroll (touchpad) is skipped
+    const delta = e.shiftKey ? e.deltaY || e.deltaX : e.deltaY;
+    if (delta && !e.altKey && !this.$isReadOnly && !this.$isDisabled) {
+      e.preventDefault(); // otherwise page is scrolled (Ctrl+wheel zooms page)
+      this.gotIncrement(delta > 0 ? -1 : 1, e);
+    }
+  }
+
+  /** Called when user tries to increment/decrement value via ArrowKeys/MouseWheel
+   * @param dir 1 to increment by `options.step`, -1 to decrement
+   * @param e modifiers change the step: Shift => 10x, Ctrl => 100x */
+  protected gotIncrement(dir: number, e: KeyboardEvent | WheelEvent): void {
+    const { from, to, step } = this._opts;
+    let d = dir * (step > 0 ? step : (to - from) / 100); // the same as browser for step 'any'
+    if (e.shiftKey) d *= 10;
+    else if (e.ctrlKey) d *= 100;
+    const was = this.#current;
+    const v = Math.min(Math.max(mathFixFP((was ?? from) + d), Math.min(from, to)), Math.max(from, to));
+    (v !== was || this.$isEmpty) && this.gotInput(v); // empty value & value isn't changed (ArrowDown at `from`) => select current position
+  }
+
+  /** Called when user changes value via pointer or keyboard
+   * @param raw value selected by user; input.value by default (fitted by browser to options from, to, step) */
+  protected gotInput(raw = this.$refInput.valueAsNumber): void {
     if (this.$isReadOnly) {
       this.renderLevel(this.$value); // rollback changes of browser: attr [readonly] isn't supported by input[type=range]
     } else {
       const { min, max } = this._opts;
-      const raw = this.$refInput.valueAsNumber;
       let v = raw;
       if (min != null && v < min) {
         v = min;
