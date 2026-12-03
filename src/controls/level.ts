@@ -197,28 +197,68 @@ export default class WUPLevelControl<
 
   protected override gotReady(): void {
     super.gotReady();
-    const i = this.$refInput;
-    i.oninput = () => this.gotInput();
-    i.onpointerdown = () => this.gotPointerDown();
+    this.$refInput.oninput = () => this.gotInput();
+    this.$refLabel.onpointerdown = (e) => this.gotPointerDown(e);
   }
 
-  /** True while user holds pointer on input (drags thumb) */
-  _isDragging?: boolean;
-  /** Called when user presses pointer on input (to drag thumb) */
-  protected gotPointerDown(): void {
-    this._isDragging = true;
-    const end = (e: PointerEvent): void => {
-      r1();
-      r2();
-      this._isDragging = false;
-      if (e.type === "pointerup" && this.$isEmpty) {
-        this.gotInput(); // user pointed to current position (`from` while value is empty): event `input` isn't fired because input.value isn't changed
-      } else {
-        this.renderLevel(this.#next ?? this.$value); // rollback declined input: event `change` isn't fired on release because input.value is changed programmatically
+  /** Called when user presses pointer on control: the whole control is interactive (not only input[type=range] with css pointer-events: none)
+   * so value is changed according to pointer position along the track; events `input` & `change` are fired on input like native;
+   * attr [dragging] is set while user holds pointer */
+  protected gotPointerDown(e: PointerEvent): void {
+    if (e.button || this.hasAttribute("dragging") || this.$isDisabled || this.$isReadOnly) {
+      return; // other pointers are ignored during the dragging (multi-touch)
+    }
+    const { from, to, isVertical } = this._opts;
+    const isRtl = getComputedStyle(this.$refTrack).direction === "rtl"; // vertical track is rtl: from bottom to top
+    const i = this.$refInput;
+    const was = this.#current;
+    const go = (ev: PointerEvent): void => {
+      const r = this.$refTrack.getBoundingClientRect();
+      let perc = isVertical ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width;
+      isRtl && (perc = 1 - perc);
+      const prev = i.value;
+      i.value = mathScaleValue(perc, 0, 1, from, to).toString(); // browser fits it to from, to, step itself
+      // value is empty & user pointed to current position (`from`): input.value isn't changed but it's selected
+      (i.value !== prev || this.$isEmpty) && i.dispatchEvent(new Event("input", { bubbles: true })); // => gotInput
+      !this.$isFocused && i.focus();
+    };
+    this.setAttribute("dragging", "");
+    // touch: value is changed on release or on move along the bar only, otherwise page scrolling via control changes value
+    // WARN: browser fires pointermove before pointercancel when it starts scrolling
+    let isStarted = e.pointerType !== "touch";
+    isStarted && go(e);
+
+    const l = this.$refLabel;
+    l.setPointerCapture(e.pointerId); // events go to label even outside of it & other elements aren't hovered during the dragging
+    l.onpointermove = (ev) => {
+      if (ev.pointerId === e.pointerId) {
+        if (!isStarted) {
+          const dx = Math.abs(ev.clientX - e.clientX);
+          const dy = Math.abs(ev.clientY - e.clientY);
+          isStarted = isVertical ? dy > dx : dx > dy;
+        }
+        isStarted && go(ev);
       }
     };
-    const r1 = this.appendEvent(document, "pointerup", end);
-    const r2 = this.appendEvent(document, "pointercancel", end);
+    l.onpointerup = (ev) => {
+      if (ev.pointerId === e.pointerId) {
+        ev.type === "pointerup" && go(ev);
+        this.#stopDragging();
+        const v = this.#current;
+        this.renderLevel(v); // rollback declined input
+        v !== was && i.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+    l.onpointercancel = l.onpointerup;
+  }
+
+  /** Removes handlers & attr [dragging] set on pointerdown */
+  #stopDragging(): void {
+    const l = this.$refLabel;
+    l.onpointermove = null;
+    l.onpointerup = null;
+    l.onpointercancel = null;
+    this.removeAttribute("dragging");
   }
 
   protected override gotKeyDown(e: KeyboardEvent): void {
@@ -258,6 +298,10 @@ export default class WUPLevelControl<
   #inputTimer?: ReturnType<typeof setTimeout>;
   /** Value selected by user but not applied yet (waits for $options.debounceMs) */
   #next?: number;
+  /** Returns value shown to user: pending one (waits for $options.debounceMs) or $value */
+  get #current(): number | undefined {
+    return this.#next ?? this.$value;
+  }
 
   #declineTimer?: ReturnType<typeof setTimeout>;
   /** Shows value restricted by options min/max for a while and rolls back to the nearest allowed (already applied to $value)
@@ -265,8 +309,8 @@ export default class WUPLevelControl<
   protected declineInput(raw: number): void {
     this.renderBar(raw); // WARN: aria-valuetext isn't changed: screen-readers announce only allowed value
     clearTimeout(this.#declineTimer);
-    if (!this._isDragging) {
-      this.#declineTimer = setTimeout(() => this.renderLevel(this.#next ?? this.$value), 300);
+    if (!this.hasAttribute("dragging")) {
+      this.#declineTimer = setTimeout(() => this.renderLevel(this.#current), 300);
     }
   }
 
@@ -322,12 +366,12 @@ export default class WUPLevelControl<
     min != null ? s.setProperty("--min", `${fitPercent(this.toPercent(min))}%`) : s.removeProperty("--min");
     max != null ? s.setProperty("--max", `${fitPercent(this.toPercent(max))}%`) : s.removeProperty("--max");
 
-    this.renderLevel(this.#next ?? this.$value);
+    this.renderLevel(this.#current);
   }
 
   protected override gotRemoved(): void {
-    super.gotRemoved(); // removes listeners of dragging
-    this._isDragging = false;
+    super.gotRemoved();
+    this.#stopDragging();
     clearTimeout(this.#declineTimer);
     clearTimeout(this.#inputTimer);
     this.#next = undefined;

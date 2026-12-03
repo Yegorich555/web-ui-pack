@@ -29,10 +29,14 @@
     cursor: initial;
   }
 
+  // the whole label is interactive: pointer is handled via js
   label {
     flex-wrap: wrap;
     gap: 0.75em 0.5em;
     padding: var(--ctrl-level-padding);
+    user-select: none; // otherwise long-press on text selects it (touch devices)
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+    touch-action: pan-y pinch-zoom; // otherwise browser scrolls page during the dragging
   }
 
   strong {
@@ -54,7 +58,6 @@
   [value] {
     margin-inline-start: auto;
     white-space: nowrap;
-    pointer-events: none;
   }
 
   // WARN: logical properties are used inside the track: it has vertical writing-mode for [w-isvertical]
@@ -81,6 +84,8 @@
   &[w-isvertical] {
     label {
       flex-direction: column;
+      /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+      touch-action: pan-x pinch-zoom;
     }
 
     strong {
@@ -101,29 +106,14 @@
     }
   }
 
-  // input is transparent over the track: it's longer by thumb size because thumb center can't reach edges of input
+  // input is transparent over the track: only for keyboard & screen-readers (pointer is handled by label via js)
   input {
     position: absolute;
-    inset-block-start: calc(50% - max(var(--thumb), 1.5em) / 2);
-    inset-inline-start: calc(var(--thumb) / -2);
-    inline-size: calc(100% + var(--thumb));
-    block-size: max(var(--thumb), 1.5em);
+    inset: 0;
+    width: 100%;
+    height: 100%;
     opacity: 0;
-    /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
-    appearance: none;
-
-    &::-webkit-slider-thumb {
-      /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
-      appearance: none;
-      width: var(--thumb);
-      height: var(--thumb);
-    }
-
-    &::-moz-range-thumb {
-      width: var(--thumb);
-      height: var(--thumb);
-      border: none;
-    }
+    pointer-events: none;
   }
 
   [fill] {
@@ -133,7 +123,6 @@
     block-size: 100%;
     border-radius: inherit;
     background: var(--ctrl-level);
-    pointer-events: none;
 
     // thumb
     &:after {
@@ -153,7 +142,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover [fill]:after {
+    label:hover [fill]:after {
       box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
     }
   }
@@ -169,7 +158,7 @@
     }
 
     // otherwise thumb is behind of pointer during the dragging
-    input:active + [fill] {
+    &[dragging] [fill] {
       transition: none;
     }
   }
