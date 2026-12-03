@@ -1,7 +1,7 @@
 // readonly progress bar: thick bar without thumb & bigger value
 .progress {
   --ctrl-level-h: 10px;
-  --ctrl-level: #00a0b8;
+  --ctrl-level: green;
 
   [value] {
     font-size: 1.4em;
