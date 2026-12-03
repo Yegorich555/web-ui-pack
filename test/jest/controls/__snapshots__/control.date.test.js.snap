@@ -368,7 +368,7 @@ exports[`control.date common tests render + styles 2`] = `
   --ctrl-padding: 1.5em 1em 0.5em 1em;
   --ctrl-focus: var(--base-focus);
   --ctrl-focus-label: var(--ctrl-focus);
-  --ctrl-selected: var(--ctrl-focus);
+  --ctrl-selected: #00a0b8;
   --ctrl-label: #5e5e5e;
   --ctrl-icon: var(--ctrl-label);
   --ctrl-icon-size: 1em;
