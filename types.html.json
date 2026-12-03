@@ -1097,6 +1097,10 @@
           "description": "Vertical layout: bar from bottom (`from`) to top (`to`) @defaultValue false"
         },
         {
+          "name": "w-rendervalue",
+          "description": "Returns text of value (visible & announced by screen-readers); Global reference to function `(value, percent, control) => string` @example `window.renderTemperature = (v) => v + ' °C'` @defaultValue value as is"
+        },
+        {
           "name": "w-initvalue",
           "description": "Default value in number representation"
         },

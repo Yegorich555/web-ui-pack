@@ -8,5 +8,4 @@
 
 # Open questions
 
-- Default text is percent even if range isn't 0..100 (override `renderValue` to change) - instead add option renderValue as callback so user can define render result
 - Readonly is announced as "slider, read only, 59%": role of `input[type=range]` can't be changed to `meter`/`progressbar` - add option type: 'progressbar' | 'meter' - so we don't render input and instead set required aria-labels instead

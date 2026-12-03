@@ -37,6 +37,12 @@ declare global {
       /** Vertical layout: bar from bottom (`from`) to top (`to`)
        * @defaultValue false */
       isVertical: boolean;
+      /** Returns text of value: visible & announced by screen-readers (`aria-valuetext`); it isn't called for empty value
+       * @param percent position of value on the bar (not fitted to 0..100: value set via API isn't restricted)
+       * @defaultValue (v) => `${v}`
+       * @example
+       * renderValue: (v) => `${v} °C`, */
+      renderValue: (value: number, percent: number, control: WUPLevelControl) => string;
     }
     interface Options<T = number, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
     interface JSXProps<C = WUPLevelControl> extends WUP.BaseControl.JSXProps<C>, WUP.Base.OnlyNames<NewOptions> {
@@ -61,6 +67,13 @@ declare global {
       /** Vertical layout: bar from bottom (`from`) to top (`to`)
        * @defaultValue false */
       "w-isVertical"?: WUP.Base.JSXBoolAttr;
+      /** Returns text of value; Global reference to function
+       * @example
+       * ```js
+       * window.renderTemperature = (v) => `${v} °C`;
+       * <wup-level w-renderValue="window.renderTemperature"></wup-level>
+       * ``` */
+      "w-renderValue"?: string;
     }
   }
 
@@ -111,7 +124,7 @@ declare module "preact/jsx-runtime" {
  * @tutorial innerHTML @example
  * <label>
  *    <strong>{$options.label}</strong>
- *    <span value aria-hidden>50%</span>
+ *    <span value aria-hidden>50</span>
  *    <span track>
  *      <input type='range'/>
  *      <span fill></span>
@@ -155,6 +168,7 @@ export default class WUPLevelControl<
     step: 1,
     debounceMs: 0,
     isVertical: false,
+    renderValue: (v) => `${v}%`,
   });
 
   /** Reference to element with text of value (visible part; screen-readers get it via `aria-valuetext`) */
@@ -382,18 +396,12 @@ export default class WUPLevelControl<
   protected renderBar(v: number | undefined): void {
     const perc = v == null ? 0 : this.toPercent(v);
     this.$refFill.style.inlineSize = `${fitPercent(perc)}%`; // track has vertical writing-mode for $options.isVertical
-    this.renderValue(this.$refValue, perc, v);
+    this.$refValue.textContent = v == null ? "" : this._opts.renderValue(v, perc, this);
   }
 
   /** Returns position of value on the bar in percents (not fitted to 0..100) */
   toPercent(v: number): number {
     return mathScaleValue(v, this._opts.from, this._opts.to, 0, 100) || 0; // NaN when from === to
-  }
-
-  /** Called every time when value is changed to update text of value (visible & announced by screen-readers) */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  renderValue(el: HTMLElement, percent: number, value: number | undefined): void {
-    el.textContent = value == null ? "" : `${Math.round(percent)}%`;
   }
 
   protected override setValue(v: number | undefined, reason: SetValueReasons): boolean | null {

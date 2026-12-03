@@ -7,6 +7,7 @@ import styles from "./level.scss";
 WUPLevelControl.$use();
 
 (window as any).myLevelValidations = { min: 20, max: 80 } as WUP.Level.Options["validations"];
+(window as any).myLevelRenderTemperature = ((v) => `${v} °C`) as WUP.Level.Options["renderValue"];
 
 export default function LevelControlView() {
   return (
@@ -21,7 +22,7 @@ export default function LevelControlView() {
         "Vertical layout (option isVertical)",
         "Built-in validations (required, min, max)",
         "Easy to change size & colors via css-variables (ctrl-level-h...)",
-        "Custom text of value (override renderValue)",
+        "Custom text of value (option renderValue)",
         "Ability to save value to localStorage, sessionStorage, URL (options storageKey & storage)",
       ]}
       details={{
@@ -71,18 +72,12 @@ export default function LevelControlView() {
         />
         <wup-level
           w-name="temperature"
-          w-label="From -10, to 40, step 0.5 & custom text (override renderValue)"
+          w-label="From -10, to 40, step 0.5 & custom text (see $options.renderValue)"
           w-from={-10}
           w-to={40}
           w-step={0.5}
           w-initValue={21.5}
-          ref={(el) => {
-            if (el) {
-              el.renderValue = (lbl, _perc, v) => {
-                lbl.textContent = v === undefined ? "" : `${v} °C`;
-              };
-            }
-          }}
+          w-renderValue="window.myLevelRenderTemperature"
         />
         <div className={stylesCom.group}>
           <wup-level w-name="bass" w-isVertical w-initValue={70} />
