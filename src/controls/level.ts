@@ -13,6 +13,11 @@ declare global {
       max: number;
     }
     interface NewOptions {
+      /** Role of control: `slider` - user changes value (keyboard/pointer);
+       * `progressbar` (progress of task) & `meter` (measurement in known range: disk usage, battery level)
+       *  are indicators: value is changed via API only, control isn't focusable (rendered `span[role]` instead of `input[type=range]`)
+       * @defaultValue "slider" */
+      type: "slider" | "progressbar" | "meter";
       /** Value at the start of bar
        * @defaultValue 0 */
       from: number;
@@ -46,6 +51,9 @@ declare global {
     }
     interface Options<T = number, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
     interface JSXProps<C = WUPLevelControl> extends WUP.BaseControl.JSXProps<C>, WUP.Base.OnlyNames<NewOptions> {
+      /** Role of control: `slider` - user changes value; `progressbar` & `meter` - indicators (value is changed via API only)
+       * @defaultValue "slider" */
+      "w-type"?: "slider" | "progressbar" | "meter";
       /** Value at the start of bar
        * @defaultValue 0 */
       "w-from"?: number;
@@ -126,7 +134,7 @@ declare module "preact/jsx-runtime" {
  *    <strong>{$options.label}</strong>
  *    <span value aria-hidden>50</span>
  *    <span track>
- *      <input type='range'/>
+ *      <input type='range'/> // or <span role='progressbar|meter'/> for $options.type
  *      <span fill></span>
  *    </span>
  * </label> */
@@ -161,6 +169,7 @@ export default class WUPLevelControl<
       min: (v, setV) => (v == null || v < setV) && __wupln(`Min value is ${setV}`, "validation"),
       max: (v, setV) => (v == null || v > setV) && __wupln(`Max value is ${setV}`, "validation"),
     }),
+    type: "slider",
     from: 0,
     to: 100,
     min: null,
@@ -191,11 +200,7 @@ export default class WUPLevelControl<
   }
 
   protected override renderControl(): void {
-    const i = this.$refInput;
-    i.id = this.#ctr.$uniqueId;
-    i.type = "range";
     const lbl = this.$refLabel;
-    lbl.setAttribute("for", i.id);
     lbl.appendChild(this.$refTitle);
 
     const v = lbl.appendChild(this.$refValue);
@@ -204,22 +209,60 @@ export default class WUPLevelControl<
 
     const t = lbl.appendChild(this.$refTrack);
     t.setAttribute("track", "");
-    t.appendChild(i);
+    this.renderInput(); // options are already parsed from attributes: so input isn't replaced in gotChanges
+    t.appendChild(this.$refInput);
     t.appendChild(this.$refFill).setAttribute("fill", "");
     this.appendChild(lbl);
   }
 
+  /** Returns true if input[type=range] is rendered (`$options.type` is slider); doesn't depend on readonly/disabled */
+  protected isSlider(): boolean {
+    return this.$refInput.tagName === "INPUT";
+  }
+
+  /** Returns validations enabled by user & defaults; indicators (`$options.type` progressbar or meter) aren't validated */
+  protected override get validations(): WUP.BaseControl.Options["validations"] | undefined {
+    return this.isSlider() ? super.validations : undefined;
+  }
+
+  /** Detached element of another type (input[type=range] OR span[role]): reused when `$options.type` is changed back */
+  #refOther?: HTMLInputElement;
+  /** Called on render & when `$options.type` is changed: renders input[type=range] for slider OR span[role] for progressbar & meter
+   *  (role of input[type=range] can't be changed: screen-readers announce it as slider even in readonly mode) */
+  protected renderInput(): void {
+    const type = this._opts.type ?? this.#ctr.$defaults.type; // called before defaults are merged
+    const isSlider = type === "slider";
+    let i = this.$refInput;
+    if (isSlider !== this.isSlider()) {
+      this._isValid = undefined; // validations depend on type: so $isValid is re-checked
+      !isSlider && this.goHideError(); // indicator isn't validated; before swap: error is tied to current input
+      const el = this.#refOther ?? (document.createElement(isSlider ? "input" : "span") as HTMLInputElement);
+      i.replaceWith(el);
+      this.#refOther = i;
+      this.$refInput = el;
+      i = el;
+    }
+    if (isSlider) {
+      i.id ||= this.#ctr.$uniqueId;
+      i.type = "range";
+    } else {
+      i.setAttribute("role", type);
+    }
+    this.setAttr.call(this.$refLabel, "for", isSlider && i.id);
+  }
+
   protected override gotReady(): void {
     super.gotReady();
-    this.$refInput.oninput = () => this.gotInput();
-    this.$refLabel.onpointerdown = (e) => this.gotPointerDown(e);
+    this.$refTrack.oninput = () => this.gotInput(); // on track: $refInput is replaced on `$options.type` changes
+    this.$refLabel.onpointerdown = (e) =>
+      this.isSlider() && !this.$isDisabled && !this.$isReadOnly && this.gotPointerDown(e);
   }
 
   /** Called when user presses pointer on control: the whole control is interactive (not only input[type=range] with css pointer-events: none)
    * so value is changed according to pointer position along the track; events `input` & `change` are fired on input like native;
    * attr [dragging] is set while user holds pointer */
   protected gotPointerDown(e: PointerEvent): void {
-    if (e.button || this.hasAttribute("dragging") || this.$isDisabled || this.$isReadOnly) {
+    if (e.button || this.hasAttribute("dragging")) {
       return; // other pointers are ignored during the dragging (multi-touch)
     }
     const { from, to, isVertical } = this._opts;
@@ -310,7 +353,11 @@ export default class WUPLevelControl<
 
   protected override gotFocus(ev: FocusEvent): Array<() => void> {
     const r = super.gotFocus(ev);
-    r.push(this.appendEvent(this, "wheel", (e) => this.gotWheel(e), { passive: false }));
+    r.push(
+      this.appendEvent(this, "wheel", (e) => !this.$isDisabled && !this.$isReadOnly && this.gotWheel(e), {
+        passive: false,
+      })
+    );
     return r;
   }
 
@@ -318,7 +365,7 @@ export default class WUPLevelControl<
   protected gotWheel(e: WheelEvent): void {
     // Shift+wheel is converted by browser into horizontal scroll; otherwise horizontal scroll (touchpad) is skipped
     const delta = e.shiftKey ? e.deltaY || e.deltaX : e.deltaY;
-    if (delta && !e.altKey && !this.$isReadOnly && !this.$isDisabled) {
+    if (delta && !e.altKey) {
       e.preventDefault(); // otherwise page is scrolled (Ctrl+wheel zooms page)
       this.gotIncrement(delta > 0 ? -1 : 1, e);
     }
@@ -385,7 +432,7 @@ export default class WUPLevelControl<
   /** Called when need to update bar & text according to value */
   protected renderLevel(v: number | undefined): void {
     const i = this.$refInput;
-    i.value = (v ?? this._opts.from).toString(); // browser fits it to from, to, step itself
+    this.isSlider() && (i.value = (v ?? this._opts.from).toString()); // browser fits it to from, to, step itself
     // otherwise screen-readers get value fitted by browser (value 12 with step 5 => 10)
     v == null ? i.removeAttribute("aria-valuenow") : i.setAttribute("aria-valuenow", v.toString());
     this.renderBar(v);
@@ -413,15 +460,26 @@ export default class WUPLevelControl<
   }
 
   protected override gotChanges(propsChanged: Array<keyof WUP.Level.Options | any> | null): void {
+    // before super: it applies aria-label etc. to $refInput; null on re-connect also (type could be changed while removed)
+    (!propsChanged || propsChanged.includes("type")) && this.renderInput();
     super.gotChanges(propsChanged as any);
 
     const { from, to, min, max, step, isVertical } = this._opts;
     const i = this.$refInput;
-    i.min = from.toString();
-    i.max = to.toString();
-    i.step = step > 0 ? step.toString() : "any";
+    if (this.isSlider()) {
+      i.min = from.toString();
+      i.max = to.toString();
+      i.step = step > 0 ? step.toString() : "any";
+      this.setAttr.call(i, "aria-orientation", isVertical && "vertical");
+    } else {
+      i.setAttribute("aria-valuemin", from);
+      i.setAttribute("aria-valuemax", to);
+      // label[for] doesn't work for span; empty label => base aria-label
+      const t = this.$refTitle;
+      this.setAttr.call(i, "aria-labelledby", t.textContent && (t.id ||= this.#ctr.$uniqueId));
+    }
+    this.setAttr("w-type", !this.isSlider() && this._opts.type);
     this.setAttr("w-isvertical", isVertical, true);
-    this.setAttr.call(i, "aria-orientation", isVertical && "vertical");
 
     // restricted parts of bar
     const s = this.$refTrack.style;
@@ -439,8 +497,12 @@ export default class WUPLevelControl<
     this.#next = undefined;
   }
 
-  override gotFormChanges(propsChanged: Array<keyof WUP.Form.Options> | null): void {
-    super.gotFormChanges(propsChanged);
+  override setupInput(): void {
+    this.isSlider() && super.setupInput(); // span[role] has no disabled/readonly/autocomplete
+  }
+
+  override setupInputReadonly(): void {
+    super.setupInputReadonly();
     this.setAttr.call(this.$refInput, "aria-readonly", this.$isReadOnly);
   }
 }

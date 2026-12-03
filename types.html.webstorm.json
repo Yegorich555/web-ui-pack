@@ -632,6 +632,14 @@
           "doc-url": "https://yegorich555.github.io/web-ui-pack/control/level",
           "attributes": [
             {
+              "name": "w-type",
+              "description": "Role of control: `slider` - user changes value (keyboard/pointer); `progressbar` (progress of task) & `meter` (measurement in known range) are indicators: value is changed via API only, control isn't focusable @defaultValue slider",
+              "value": {
+                "kind": "plain",
+                "type": "'slider' | 'progressbar' | 'meter'"
+              }
+            },
+            {
               "name": "w-from",
               "description": "Value at the start of bar; expected `from < to` @defaultValue 0"
             },

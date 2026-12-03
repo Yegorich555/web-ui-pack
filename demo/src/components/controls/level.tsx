@@ -17,6 +17,7 @@ export default function LevelControlView() {
       features={[
         "Slider (range) based on native input[type=range]: built-in keyboard (Arrows, PageUp/Down, Home/End) & screen-readers support",
         "Readonly mode as progress bar",
+        "Option type: progressbar & meter (indicators announced accordingly by screen-readers)",
         "Options from, to (values at start/end of bar), step",
         "Options min, max: user can't select value outside (physically restricted)",
         "Vertical layout (option isVertical)",
@@ -43,6 +44,7 @@ export default function LevelControlView() {
           w-name="level"
           w-label="Level"
           w-initValue={50}
+          w-type="slider"
           w-from={0}
           w-to={100}
           w-min={0}
@@ -91,11 +93,18 @@ export default function LevelControlView() {
           w-storage="url"
         />
         <section>
+          <h3>For Accessibility</h3>
+          <div className={stylesCom.group}>
+            <wup-level w-name="progressbar" w-label="Progressbar (option type)" w-type="progressbar" w-initValue={35} />
+            <wup-level w-name="meter" w-label="Meter (option type)" w-type="meter" w-initValue={80} />
+          </div>
+        </section>
+        <section>
           <h3>Customized</h3>
           <small>
             See details in <MyLink href="/demo/src/components/controls/level.scss">demo/src...</MyLink>
           </small>
-          <wup-level class={styles.progress} w-name="completionRate" readonly w-initValue={59} />
+          <wup-level class={styles.progress} w-name="completionRate" w-type="progressbar" w-initValue={59} />
           <wup-level class={styles.thick} w-name="volume" w-initValue={70} />
         </section>
         <button type="submit">Submit</button>

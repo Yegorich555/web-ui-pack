@@ -25,7 +25,8 @@
   --thumb: var(--ctrl-level-thumb);
 
   &[readonly],
-  [readonly] & {
+  [readonly] &,
+  &[w-type] {
     cursor: initial;
   }
 
@@ -107,7 +108,9 @@
   }
 
   // input is transparent over the track: only for keyboard & screen-readers (pointer is handled by label via js)
-  input {
+  // span[role] for option type progressbar/meter
+  input,
+  [role] {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -148,7 +151,8 @@
   }
 
   &[readonly] [fill]:after,
-  [readonly] & [fill]:after {
+  [readonly] & [fill]:after,
+  &[w-type] [fill]:after {
     content: none;
   }
 
