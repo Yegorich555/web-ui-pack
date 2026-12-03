@@ -276,34 +276,35 @@ describe("control.number", () => {
     expect(el.$value).toBe(1001.53);
     expect(el.$refInput.value).toBe("1,001.53");
 
+    // modifiers are taken from the event (pressed before focus also works)
+    const wheel = (deltaY, mod) => new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY, ...mod });
+    const key = (k, mod) => new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...mod });
+
     // Alt +0.1
+    const alt = { altKey: true };
     el.$value = 11.53;
     await h.wait(1);
     el.$refInput.selectionEnd = 0;
     el.$refInput.selectionStart = 0;
     expect(el.$refInput.value).toBe("11.53");
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, bubbles: true, cancelable: true }));
-    await h.wait(1);
 
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
+    isPrevented = !el.dispatchEvent(wheel(-100, alt)); // scrollUp
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.63);
     expect(h.getInputCursor(el.$refInput)).toBe("11.63|");
 
-    isPrevented = !el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    isPrevented = !el.dispatchEvent(key("ArrowUp", alt));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.73);
 
-    isPrevented = !el.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })
-    );
+    isPrevented = !el.dispatchEvent(key("ArrowDown", alt));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.63);
 
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
+    isPrevented = !el.dispatchEvent(wheel(100, alt)); // scrollDown
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.53);
@@ -317,60 +318,58 @@ describe("control.number", () => {
     el.$onChange = jest.fn();
     expect(el.$refInput.value).toBe("11");
     // +0.1
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, bubbles: true, cancelable: true }));
-    el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
+    el.dispatchEvent(wheel(-100, alt)); // scrollUp
     await h.wait(1);
     expect(el.$value).toBe(11);
     // +0.1
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    el.dispatchEvent(key("ArrowUp", alt));
     await h.wait(1);
     expect(el.$value).toBe(11);
     // -0.1
-    el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
+    el.dispatchEvent(wheel(100, alt)); // scrollDown
     await h.wait(1);
     expect(el.$value).toBe(11);
     // -0.1
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    el.dispatchEvent(key("ArrowDown", alt));
     await h.wait(1);
     expect(el.$value).toBe(11);
     // summary
     expect(el.$onChange).not.toBeCalled();
     expect(el.$refInput.value).toBe("11");
     // alt prevented when value changed
+    el.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true }));
     isPrevented = !el.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt", bubbles: true, cancelable: true }));
     expect(isPrevented).toBe(true);
     // alt not-prevented when no-changes
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, bubbles: true, cancelable: true }));
+    el.dispatchEvent(key("Alt", alt));
     isPrevented = !el.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt", bubbles: true, cancelable: true }));
     expect(isPrevented).toBe(false);
 
     // Shift +10
+    const shift = { shiftKey: true };
     el.$options.format = { maxDecimal: 2 };
     el.$value = 11.53;
     await h.wait(1);
     expect(el.$refInput.value).toBe("11.53");
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true, cancelable: true }));
     expect(el.$onChange).toBeCalled();
 
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
+    isPrevented = !el.dispatchEvent(wheel(-100, shift)); // scrollUp (not converted to horizontal: macOS)
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(21.53);
 
-    isPrevented = !el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    isPrevented = !el.dispatchEvent(key("ArrowUp", shift));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(31.53);
 
-    isPrevented = !el.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })
-    );
+    isPrevented = !el.dispatchEvent(key("ArrowDown", shift));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(21.53);
 
     await h.wait();
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
+    isPrevented = !el.dispatchEvent(wheel(100, shift)); // scrollDown
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.53);
@@ -385,35 +384,30 @@ describe("control.number", () => {
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.53);
-    el.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift", bubbles: true, cancelable: true }));
 
     // Ctrl +100
+    const ctrl = { ctrlKey: true };
     await h.wait(1);
     expect(el.$refInput.value).toBe("11.53");
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true, bubbles: true, cancelable: true }));
-    await h.wait(1);
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
+    isPrevented = !el.dispatchEvent(wheel(-100, ctrl)); // scrollUp
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(111.53);
 
-    isPrevented = !el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    isPrevented = !el.dispatchEvent(key("ArrowUp", ctrl));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(211.53);
 
-    isPrevented = !el.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })
-    );
+    isPrevented = !el.dispatchEvent(key("ArrowDown", ctrl));
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(111.53);
 
-    isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
+    isPrevented = !el.dispatchEvent(wheel(100, ctrl)); // scrollDown
     expect(isPrevented).toBe(true);
     await h.wait(1);
     expect(el.$value).toBe(11.53);
-    el.dispatchEvent(new KeyboardEvent("keyup", { key: "Control", bubbles: true, cancelable: true }));
     await h.wait(2);
 
     // just for coverage

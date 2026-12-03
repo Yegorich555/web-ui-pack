@@ -17,7 +17,7 @@ export interface IScrollOptions {
  * @returns remove/destroy function to remove related events */
 export default function onScroll(
   el: HTMLElement,
-  callback: (direction: -1 | 1) => void,
+  callback: (direction: -1 | 1, e: WheelEvent | TouchEvent) => void,
   options?: IScrollOptions
 ): () => void {
   el.style.overflow = "hidden";
@@ -33,7 +33,7 @@ export default function onScroll(
         return;
       }
       e.preventDefault(); // prevent body scroll
-      callback(delta > 0 ? 1 : -1);
+      callback(delta > 0 ? 1 : -1, e);
     },
     { passive: false }
   );
@@ -57,7 +57,7 @@ export default function onScroll(
           xy = xyNew;
           if (e.timeStamp - stamp > (options?.swipeDebounceMs ?? 300)) {
             stamp = e.timeStamp;
-            callback(diff < 0 ? 1 : -1);
+            callback(diff < 0 ? 1 : -1, e);
           }
         }
       },

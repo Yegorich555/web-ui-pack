@@ -20,27 +20,27 @@ describe("helper.onScroll", () => {
     let isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 100 })); // scrollDown
     expect(isPrevented).toBe(true);
     expect(gotScroll).toBeCalledTimes(1);
-    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).lastCalledWith(1, expect.any(WheelEvent));
 
     gotScroll.mockClear();
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
     expect(isPrevented).toBe(true);
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -100 })); // scrollUp
     expect(gotScroll).toBeCalledTimes(2);
-    expect(gotScroll).lastCalledWith(-1);
+    expect(gotScroll).lastCalledWith(-1, expect.any(WheelEvent));
 
     // Shift+wheel: browser converts it into horizontal scroll
     gotScroll.mockClear();
     const shift = { bubbles: true, cancelable: true, shiftKey: true };
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaX: 100 })); // scrollDown
     expect(isPrevented).toBe(true);
-    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).lastCalledWith(1, expect.any(WheelEvent));
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaX: -100 })); // scrollUp
     expect(isPrevented).toBe(true);
-    expect(gotScroll).lastCalledWith(-1);
+    expect(gotScroll).lastCalledWith(-1, expect.any(WheelEvent));
     isPrevented = !el.dispatchEvent(new WheelEvent("wheel", { ...shift, deltaY: 100 })); // scrollDown (not converted: macOS)
     expect(isPrevented).toBe(true);
-    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).lastCalledWith(1, expect.any(WheelEvent));
     expect(gotScroll).toBeCalledTimes(3);
 
     // horizontal scroll (touchpad) is skipped
@@ -64,13 +64,13 @@ describe("helper.onScroll", () => {
 
     await h.userSwipe(el, { movements: [{ dx: 0, dy: -50 }] }); // swipeUp => scrollDown
     expect(gotScroll).toBeCalledTimes(1);
-    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).lastCalledWith(1, expect.any(TouchEvent));
 
     gotScroll.mockClear();
     await h.userSwipe(el, { movements: [{ dx: 0, dy: 50 }] }); // swipeDown => scrollUp
     await h.userSwipe(el, { movements: [{ dx: 0, dy: 50 }] }); // swipeDown => scrollUp
     expect(gotScroll).toBeCalledTimes(2);
-    expect(gotScroll).lastCalledWith(-1);
+    expect(gotScroll).lastCalledWith(-1, expect.any(TouchEvent));
 
     gotScroll.mockClear();
     opts.skip = () => true;
@@ -105,12 +105,12 @@ describe("helper.onScroll", () => {
     opts.isXScroll = true;
     await h.userSwipe(el, { movements: [{ dx: 50, dy: 0 }] }); // swipeRight => scrollLeft
     expect(gotScroll).toBeCalledTimes(1);
-    expect(gotScroll).lastCalledWith(-1);
+    expect(gotScroll).lastCalledWith(-1, expect.any(TouchEvent));
 
     gotScroll.mockClear();
     await h.userSwipe(el, { movements: [{ dx: -50, dy: 0 }] }); // swipeLeft => scrollRight
     expect(gotScroll).toBeCalledTimes(1);
-    expect(gotScroll).lastCalledWith(1);
+    expect(gotScroll).lastCalledWith(1, expect.any(TouchEvent));
 
     // no effect if swipeY
     gotScroll.mockClear();
