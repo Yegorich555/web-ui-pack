@@ -204,7 +204,7 @@ function stringifyValue(v: unknown, indent: string): string {
       const isArr = Array.isArray(v);
       const items = isArr
         ? v.map((a) => stringifyValue(a, next))
-        : Object.keys(v)
+        : Object.keys(v as Record<string, unknown>)
             .filter((k) => !k.startsWith("_")) // skip internal props: validations._invalidInput etc.
             .map((k) => {
               const key = /^[a-z_$][\w$]*$/i.test(k) ? k : JSON.stringify(k);
@@ -253,7 +253,7 @@ function stringifyEnum(v: unknown, option: string): string | null {
     return null;
   }
   const [name, path, isFlags] = opt;
-  const e = (enumModules[path] as Record<string, Record<string | number, string | number>>)[name];
+  const e = (enumModules[path] as Record<string, Record<string, string | number>>)[name];
   if (e[v] !== undefined) {
     return `${name}.${e[v]}`;
   }

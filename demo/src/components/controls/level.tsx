@@ -49,7 +49,7 @@ export default function LevelControlView() {
           w-max={100}
           w-step={1}
           w-debounceMs={0}
-          w-isVertical={false}
+          w-isVertical="false"
         />
         <div className={stylesCom.group}>
           <wup-level w-name="readonly" readonly w-initValue={59} />

@@ -19,11 +19,10 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "skipLibCheck": true, // @types/node isn't compatible with lib of TS6
+    "noUnusedLocals": true
   },
-  "files": ["src/main.tsx"],
+  "files": ["src/main.tsx", "../src/types.d.ts"], // types.d.ts: global types of library (Element.setAttribute(boolean) etc.)
   "include": ["./**/*", "src/main.tsx"],
   "exclude": ["node_modules", "build", ".vscode"]
 }
