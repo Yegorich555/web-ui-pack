@@ -18,6 +18,7 @@ export default function LevelControlView() {
         "Readonly mode as progress bar",
         "Options from, to (values at start/end of bar), step",
         "Options min, max: user can't select value outside (physically restricted)",
+        "Vertical layout (option isVertical)",
         "Built-in validations (required, min, max)",
         "Easy to change size & colors via css-variables (ctrl-level-h...)",
         "Custom text of value (override renderValue)",
@@ -47,6 +48,7 @@ export default function LevelControlView() {
           w-max={100}
           w-step={1}
           w-debounceMs={0}
+          w-isVertical={false}
         />
         <div className={stylesCom.group}>
           <wup-level w-name="readonly" readonly w-initValue={59} />
@@ -82,6 +84,11 @@ export default function LevelControlView() {
             }
           }}
         />
+        <div className={stylesCom.group}>
+          <wup-level w-name="bass" w-isVertical w-initValue={70} />
+          <wup-level w-name="middle" w-isVertical w-initValue={40} w-min={20} w-max={80} />
+          <wup-level w-name="treble" w-isVertical w-initValue={55} />
+        </div>
         <wup-level //
           w-name="saveUrlLevel"
           w-label="With saving to URL (see $options.storageKey & storage)"

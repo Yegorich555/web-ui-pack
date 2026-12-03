@@ -34,6 +34,9 @@ declare global {
        * (bar & text are updated immediately)
        * @defaultValue 0; */
       debounceMs: number;
+      /** Vertical layout: bar from bottom (`from`) to top (`to`)
+       * @defaultValue false */
+      isVertical: boolean;
     }
     interface Options<T = number, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
     interface JSXProps<C = WUPLevelControl> extends WUP.BaseControl.JSXProps<C>, WUP.Base.OnlyNames<NewOptions> {
@@ -55,6 +58,9 @@ declare global {
       /** Debounce time to wait for user finishes dragging/pressing keys to start validate and provide $change event
        * @defaultValue 0 */
       "w-debounceMs"?: number;
+      /** Vertical layout: bar from bottom (`from`) to top (`to`)
+       * @defaultValue false */
+      "w-isVertical"?: WUP.Base.JSXBoolAttr;
     }
   }
 
@@ -148,6 +154,7 @@ export default class WUPLevelControl<
     max: null,
     step: 1,
     debounceMs: 0,
+    isVertical: false,
   });
 
   /** Reference to element with text of value (visible part; screen-readers get it via `aria-valuetext`) */
@@ -276,7 +283,7 @@ export default class WUPLevelControl<
   /** Called when need to update visible part: filled bar & text of value */
   protected renderBar(v: number | undefined): void {
     const perc = v == null ? 0 : this.toPercent(v);
-    this.$refFill.style.width = `${fitPercent(perc)}%`;
+    this.$refFill.style.inlineSize = `${fitPercent(perc)}%`; // track has vertical writing-mode for $options.isVertical
     this.renderValue(this.$refValue, perc, v);
   }
 
@@ -302,11 +309,13 @@ export default class WUPLevelControl<
   protected override gotChanges(propsChanged: Array<keyof WUP.Level.Options | any> | null): void {
     super.gotChanges(propsChanged as any);
 
-    const { from, to, min, max, step } = this._opts;
+    const { from, to, min, max, step, isVertical } = this._opts;
     const i = this.$refInput;
     i.min = from.toString();
     i.max = to.toString();
     i.step = step > 0 ? step.toString() : "any";
+    this.setAttr("w-isvertical", isVertical, true);
+    this.setAttr.call(i, "aria-orientation", isVertical && "vertical");
 
     // restricted parts of bar
     const s = this.$refTrack.style;

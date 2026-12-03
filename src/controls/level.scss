@@ -6,6 +6,7 @@
   --ctrl-level-bg: #ececec;
   --ctrl-level-off: #ececec66; // restricted part of bar: options min, max
   --ctrl-level-h: 0.4em;
+  --ctrl-level-length: 10em; // length of vertical bar: option isVertical
   --ctrl-level-thumb: 1.1em;
   --ctrl-level-thumb-bg: var(--ctrl-level);
   --ctrl-level-halo: #0001;
@@ -56,11 +57,12 @@
     pointer-events: none;
   }
 
+  // WARN: logical properties are used inside the track: it has vertical writing-mode for [w-isvertical]
   [track] {
     position: relative;
     display: block;
     flex: 1 1 100%; // always new line
-    height: var(--ctrl-level-h);
+    block-size: var(--ctrl-level-h);
     border-radius: 999px;
     --dir: right; // the same as fill & input[type=range]: from inline-start
     /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
@@ -76,14 +78,36 @@
     --dir: left;
   }
 
-  // input is transparent over the track: it's wider by thumb size because thumb center can't reach edges of input
+  &[w-isvertical] {
+    label {
+      flex-direction: column;
+    }
+
+    strong {
+      flex: none;
+      max-width: 100%;
+    }
+
+    [value] {
+      margin: 0;
+    }
+
+    [track] {
+      flex: none;
+      inline-size: var(--ctrl-level-length);
+      writing-mode: vertical-lr;
+      direction: rtl; // from bottom to top (input[type=range] also)
+      --dir: top;
+    }
+  }
+
+  // input is transparent over the track: it's longer by thumb size because thumb center can't reach edges of input
   input {
     position: absolute;
-    top: 50%;
+    inset-block-start: calc(50% - max(var(--thumb), 1.5em) / 2);
     inset-inline-start: calc(var(--thumb) / -2);
-    width: calc(100% + var(--thumb));
-    height: max(var(--thumb), 1.5em);
-    transform: translateY(-50%);
+    inline-size: calc(100% + var(--thumb));
+    block-size: max(var(--thumb), 1.5em);
     opacity: 0;
     /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
     appearance: none;
@@ -104,9 +128,9 @@
 
   [fill] {
     position: absolute;
-    top: 0;
+    inset-block-start: 0;
     inset-inline-start: 0;
-    height: 100%;
+    block-size: 100%;
     border-radius: inherit;
     background: var(--ctrl-level);
     pointer-events: none;
@@ -115,12 +139,10 @@
     &:after {
       content: "";
       position: absolute;
-      top: 50%;
-      inset-inline-end: 0;
+      inset-block-start: calc(50% - var(--thumb) / 2);
+      inset-inline-end: calc(var(--thumb) / -2);
       width: var(--thumb);
       height: var(--thumb);
-      margin-inline-end: calc(var(--thumb) / -2);
-      transform: translateY(-50%);
       border-radius: 50%;
       background: var(--ctrl-level-thumb-bg);
     }
@@ -143,7 +165,7 @@
 
   @media not all and (prefers-reduced-motion) {
     [fill] {
-      transition: width var(--anim);
+      transition: inline-size var(--anim);
     }
 
     // otherwise thumb is behind of pointer during the dragging

@@ -1093,6 +1093,10 @@
           "description": "Time to wait for user finishes dragging/pressing keys to start validate and provide $change event (bar & text are updated immediately) @defaultValue 0"
         },
         {
+          "name": "w-isvertical",
+          "description": "Vertical layout: bar from bottom (`from`) to top (`to`) @defaultValue false"
+        },
+        {
           "name": "w-initvalue",
           "description": "Default value in number representation"
         },
