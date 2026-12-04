@@ -1112,8 +1112,27 @@
           "description": "Vertical layout: bar from bottom (`from`) to top (`to`) @defaultValue false"
         },
         {
+          "name": "w-postfix",
+          "description": "Part after value: used in text of value (default renderValue) & in number control in popup (option bubble `edit`) @example `w-postfix=\" °C\"` @defaultValue empty string"
+        },
+        {
           "name": "w-rendervalue",
-          "description": "Returns text of value (visible & announced by screen-readers); Global reference to function `(value, percent, control) => string` @example `window.renderTemperature = (v) => v + ' °C'` @defaultValue value as is"
+          "description": "Returns text of value (visible & announced by screen-readers); Global reference to function `(value, percent, control) => string` @example `window.renderDuration = (v) => Math.floor(v / 60) + 'h ' + (v % 60) + 'm'` @defaultValue value + postfix (`${value}${control.$options.postfix}`)"
+        },
+        {
+          "name": "w-bubble",
+          "description": "Popup over the thumb: shows value while user drags the thumb (`true`); `edit` - number control instead of text in popup; user types value in it on click without move or Enter (instead of form submit); typed value is applied on Enter or focus out (Escape cancels): it isn't rounded to step but limited by options from, to, min, max @defaultValue `false`",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            },
+            {
+              "name": "edit"
+            }
+          ]
         },
         {
           "name": "w-initvalue",

@@ -31,7 +31,8 @@
   }
 
   // the whole label is interactive: pointer is handled via js
-  label {
+  // WARN: own elements only (`> label`): not number control in popup (option bubble)
+  > label {
     flex-wrap: wrap;
     gap: 0.75em 0.5em;
     padding: var(--ctrl-level-padding);
@@ -40,7 +41,7 @@
     touch-action: pan-y pinch-zoom; // otherwise browser scrolls page during the dragging
   }
 
-  strong {
+  > label > strong {
     flex: 1;
     box-sizing: border-box;
     text-overflow: ellipsis;
@@ -49,14 +50,14 @@
     font-weight: normal;
   }
 
-  &[required] strong:after {
+  &[required] > label > strong:after {
     content: "*";
     font-size: larger;
     font-weight: bolder;
     line-height: 0;
   }
 
-  [value] {
+  > label > [value] {
     margin-inline-start: auto;
     white-space: nowrap;
   }
@@ -83,18 +84,18 @@
   }
 
   &[w-isvertical] {
-    label {
+    > label {
       flex-direction: column;
       /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
       touch-action: pan-x pinch-zoom;
     }
 
-    strong {
+    > label > strong {
       flex: none;
       max-width: 100%;
     }
 
-    [value] {
+    > label > [value] {
       margin: 0;
     }
 
@@ -109,8 +110,8 @@
 
   // input is transparent over the track: only for keyboard & screen-readers (pointer is handled by label via js)
   // span[role] for option type progressbar/meter
-  input,
-  [role] {
+  [track] > input,
+  [track] > [role] {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -145,7 +146,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    label:hover [fill]:after {
+    > label:hover [fill]:after {
       box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
     }
   }
@@ -164,6 +165,35 @@
     // otherwise thumb is behind of pointer during the dragging
     &[dragging] [fill] {
       transition: none;
+    }
+  }
+
+  // option bubble: popup over the thumb
+  > wup-popup {
+    white-space: nowrap;
+  }
+
+  // option bubble "edit": popup is the number control itself (no own paddings & corners)
+  > wup-popup:has(> wup-num) {
+    padding: 0;
+    border-radius: var(--ctrl-border-radius);
+    overflow: visible; // otherwise box-shadow of control (border, focus, invalid) is hidden
+  }
+
+  > wup-popup > wup-num {
+    --ctrl-padding: 0.5em 0.75em;
+    width: 6em;
+    margin: 0;
+
+    // label is visible on this control
+    /* stylelint-disable-next-line no-descending-specificity */
+    strong {
+      @include wup-hidden;
+    }
+
+    // otherwise text is wrapped: popup is limited by narrow parent (transformed popup is containing block)
+    > [error] {
+      white-space: nowrap;
     }
   }
 }

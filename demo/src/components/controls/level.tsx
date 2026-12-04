@@ -7,7 +7,8 @@ import styles from "./level.scss";
 WUPLevelControl.$use();
 
 (window as any).myLevelValidations = { min: 20, max: 80 } as WUP.Level.Options["validations"];
-(window as any).myLevelRenderTemperature = ((v) => `${v} °C`) as WUP.Level.Options["renderValue"];
+(window as any).myLevelRenderDuration = ((v) =>
+  `${Math.floor(v / 60)}h ${v % 60}m`) as WUP.Level.Options["renderValue"];
 
 export default function LevelControlView() {
   return (
@@ -23,7 +24,8 @@ export default function LevelControlView() {
         "Vertical layout (option isVertical)",
         "Built-in validations (required, min, max)",
         "Easy to change size & colors via css-variables (ctrl-level-h...)",
-        "Custom text of value (option renderValue)",
+        "Postfix of value (option postfix) & custom text (option renderValue)",
+        "Popup over the thumb while dragging & typing value in it (option bubble)",
         "Ability to save value to localStorage, sessionStorage, URL (options storageKey & storage)",
       ]}
       details={{
@@ -52,6 +54,8 @@ export default function LevelControlView() {
           w-step={1}
           w-debounceMs={0}
           w-isVertical="false"
+          w-postfix=""
+          w-bubble="false"
         />
         <div className={stylesCom.group}>
           <wup-level w-name="readonly" readonly w-initValue={59} />
@@ -74,17 +78,41 @@ export default function LevelControlView() {
         />
         <wup-level
           w-name="temperature"
-          w-label="From -10, to 40, step 0.5 & custom text (see $options.renderValue)"
+          w-label="From -10, to 40, step 0.5 & postfix °C (+ popup to type value)"
           w-from={-10}
           w-to={40}
           w-step={0.5}
           w-initValue={21.5}
-          w-renderValue="window.myLevelRenderTemperature"
+          w-postfix=" °C"
+          w-bubble="edit"
+        />
+        <wup-level
+          w-name="duration"
+          w-label="Custom text of value (see $options.renderValue)"
+          w-to={480}
+          w-step={15}
+          w-initValue={90}
+          w-renderValue="window.myLevelRenderDuration"
+        />
+        <wup-level
+          w-name="bubble"
+          w-label="With popup over the thumb while dragging (option bubble)"
+          w-bubble
+          w-initValue={30}
+        />
+        <wup-level
+          w-name="bubbleEdit"
+          w-label="With popup to type value: click or Enter (option bubble: edit)"
+          w-bubble="edit"
+          w-postfix="%"
+          w-min={10}
+          w-step={5}
+          w-initValue={60}
         />
         <div className={stylesCom.group}>
-          <wup-level w-name="bass" w-isVertical w-initValue={70} />
-          <wup-level w-name="middle" w-isVertical w-initValue={40} w-min={20} w-max={80} />
-          <wup-level w-name="treble" w-isVertical w-initValue={55} />
+          <wup-level w-name="bass" w-isVertical w-bubble w-initValue={70} />
+          <wup-level w-name="middle" w-isVertical w-bubble w-initValue={40} w-min={20} w-max={80} />
+          <wup-level w-name="treble" w-isVertical w-bubble="edit" w-postfix="%" w-initValue={55} />
         </div>
         <wup-level //
           w-name="saveUrlLevel"
