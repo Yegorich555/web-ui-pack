@@ -1101,7 +1101,12 @@
         },
         {
           "name": "w-step",
-          "description": "Increment of value changed by user (keyboard/pointer); value set via API isn't rounded @defaultValue 1"
+          "description": "Increment of value changed by user (keyboard/pointer); value set via API isn't rounded; tick marks on the bar (shared by all thumbs): values separated by comma OR global reference to array of values/objects `{ value, text }` - user selects their values only (arrows move to the next mark, PageUp/PageDown to the 10th one); text of mark is text of value also (default renderValue); css: attr [on] - marks inside the filled part, [off] - marks restricted by options min, max @example `w-step=\"5\"` OR `w-step=\"0, 10, 25, 50, 100\"` OR `w-step=\"window.myMarks\"` @defaultValue 1",
+          "values": [
+            {
+              "name": "window.myMarks"
+            }
+          ]
         },
         {
           "name": "w-debouncems",
@@ -1117,11 +1122,11 @@
         },
         {
           "name": "w-rendervalue",
-          "description": "Returns text of value (visible & announced by screen-readers); Global reference to function `(value, percent, control) => string` @example `window.renderDuration = (v) => Math.floor(v / 60) + 'h ' + (v % 60) + 'm'` @defaultValue value + postfix (`${value}${control.$options.postfix}`)"
+          "description": "Returns text of value (visible & announced by screen-readers); Global reference to function `(value, percent, control) => string` @example `window.renderDuration = (v) => Math.floor(v / 60) + 'h ' + (v % 60) + 'm'` @defaultValue text of mark (option step) OR value + postfix (`${value}${control.$options.postfix}`)"
         },
         {
           "name": "w-bubble",
-          "description": "Popup over the thumb: shows value while user drags the thumb (`true`); `edit` - number control instead of text in popup; user types value in it on click without move or Enter (instead of form submit); typed value is applied on Enter or focus out (Escape cancels): it isn't rounded to step but limited by options from, to, min, max @defaultValue `false`",
+          "description": "Popup over the thumb: shows value while user drags the thumb (`true`); `edit` - number control instead of text in popup; user types value in it on click without move or Enter (instead of form submit); typed value is applied on Enter or focus out (Escape cancels): it isn't rounded to step but limited by options from, to, min, max (the nearest mark for option step as marks) @defaultValue `false`",
           "values": [
             {
               "name": "true"
@@ -1135,8 +1140,12 @@
           ]
         },
         {
+          "name": "w-thumbs",
+          "description": "Count of thumbs (values) on the bar: `2` - range `[a, b]` (filled part is between thumbs); `3+` - points on the scale `[a, b, c...]`; value is sorted array: thumb can't pass its neighbors; css-vars `--p1`, `--p2`... on [track] are positions of thumbs @defaultValue 1"
+        },
+        {
           "name": "w-initvalue",
-          "description": "Default value in number representation"
+          "description": "Default value in number representation; with option `thumbs` > 1 values are separated by comma @example `w-initvalue=\"20, 80\"`"
         },
         {
           "name": "w-label",

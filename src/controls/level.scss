@@ -10,6 +10,8 @@
   --ctrl-level-thumb: 1.1em;
   --ctrl-level-thumb-bg: var(--ctrl-level);
   --ctrl-level-halo: #0001;
+  --ctrl-level-mark: #0004; // tick marks: option step as marks
+  --ctrl-level-mark-on: #fffc; // tick marks inside the filled part
 
   [wupdark] {
     // redeclared: otherwise values computed on :root are inherited (with light --ctrl-selected)
@@ -18,6 +20,8 @@
     --ctrl-level-bg: #ffffff26;
     --ctrl-level-off: #ffffff0d;
     --ctrl-level-halo: #fff2;
+    --ctrl-level-mark: #fff6;
+    --ctrl-level-mark-on: #0008;
   }
 }
 
@@ -120,50 +124,122 @@
     pointer-events: none;
   }
 
+  // filled part: from `from` to value OR between the first & the last thumbs (option thumbs)
   [fill] {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0;
+    inset-inline-start: 0; // it's set via js
     block-size: 100%;
     border-radius: inherit;
     background: var(--ctrl-level);
+  }
 
-    // thumb
-    &:after {
+  // option step as marks: over the track without rounded ends (otherwise dots at the ends are outside)
+  [marks] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--ctrl-level-h) / 2);
+  }
+
+  // zero-size anchor at the position: dot & text are centered on it (overflow both sides)
+  [mark] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--pos); // it's set via js
+    inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em); // between track & text: thumb doesn't overlap text
+    white-space: nowrap;
+    line-height: 1.2;
+
+    // dot in the middle of track
+    &:before {
       content: "";
-      position: absolute;
-      inset-block-start: calc(50% - var(--thumb) / 2);
-      inset-inline-end: calc(var(--thumb) / -2);
-      width: var(--thumb);
-      height: var(--thumb);
+      flex: none;
+      --s: calc(var(--ctrl-level-h) / 2);
+      width: var(--s);
+      height: var(--s);
+      margin-block: calc(var(--s) / 2);
       border-radius: 50%;
-      background: var(--ctrl-level-thumb-bg);
+      background: var(--ctrl-level-mark);
+    }
+
+    &[on]:before {
+      background: var(--ctrl-level-mark-on);
+    }
+
+    // restricted by options min, max
+    &[off] {
+      opacity: 0.4;
     }
   }
 
-  &:focus-within [fill]:after {
+  // option isVertical: horizontal text on the right side
+  // own writing-mode => physical insets (logical ones follow own writing-mode, not track's one)
+  &[w-isvertical] [mark] {
+    writing-mode: horizontal-tb;
+    direction: ltr; // dot next to track, text after it
+    inset: auto auto var(--pos) 0;
+    flex-direction: row;
+    inline-size: auto;
+    block-size: 0;
+
+    &:before {
+      margin-block: 0;
+      margin-inline: calc(var(--s) / 2);
+    }
+  }
+
+  // space for text of marks: gap + line-height
+  [track]:has([mark]:not(:empty)) {
+    margin-block-end: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 1.45em);
+  }
+
+  // per value (option thumbs); positions are set via js (+ css-vars --p1, --p2... on [track])
+  [thumb] {
+    position: absolute;
+    inset-block-start: calc(50% - var(--thumb) / 2);
+    inset-inline-start: 0;
+    margin-inline-start: calc(var(--thumb) / -2); // centered at the position
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    background: var(--ctrl-level-thumb-bg);
+  }
+
+  // [active] - thumb that user changes: focused/dragged one
+  &:focus-within [thumb][active] {
     box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    > label:hover [fill]:after {
+    // the whole label is interactive: single thumb is highlighted on hover of label; several ones (option thumbs) on own hover
+    > label:hover [thumb]:hover,
+    > label:hover [track]:not(:has([thumb] + [thumb])) > [thumb] {
       box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
     }
   }
 
-  &[readonly] [fill]:after,
-  [readonly] & [fill]:after,
-  &[w-type] [fill]:after {
-    content: none;
+  &[readonly] [thumb],
+  [readonly] & [thumb],
+  &[w-type] [thumb] {
+    display: none;
   }
 
   @media not all and (prefers-reduced-motion) {
     [fill] {
-      transition: inline-size var(--anim);
+      transition: inline-size var(--anim), inset-inline-start var(--anim);
+    }
+
+    [thumb] {
+      transition: inset-inline-start var(--anim);
     }
 
     // otherwise thumb is behind of pointer during the dragging
-    &[dragging] [fill] {
+    &[dragging] [fill],
+    &[dragging] [thumb] {
       transition: none;
     }
   }

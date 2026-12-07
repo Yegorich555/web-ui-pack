@@ -9,6 +9,13 @@ WUPLevelControl.$use();
 (window as any).myLevelValidations = { min: 20, max: 80 } as WUP.Level.Options["validations"];
 (window as any).myLevelRenderDuration = ((v) =>
   `${Math.floor(v / 60)}h ${v % 60}m`) as WUP.Level.Options["renderValue"];
+(window as any).myLevelSizes = [
+  { value: 0, text: "XS" },
+  { value: 1, text: "S" },
+  { value: 2, text: "M" },
+  { value: 3, text: "L" },
+  { value: 4, text: "XL" },
+] as WUP.Level.Options["step"];
 
 export default function LevelControlView() {
   return (
@@ -26,6 +33,8 @@ export default function LevelControlView() {
         "Easy to change size & colors via css-variables (ctrl-level-h...)",
         "Postfix of value (option postfix) & custom text (option renderValue)",
         "Popup over the thumb while dragging & typing value in it (option bubble)",
+        "Several thumbs: range [a, b] & points on the scale [a, b, c...] (option thumbs)",
+        "Tick marks with text: user selects their values only (option step as array)",
         "Ability to save value to localStorage, sessionStorage, URL (options storageKey & storage)",
       ]}
       details={{
@@ -56,6 +65,7 @@ export default function LevelControlView() {
           w-isVertical="false"
           w-postfix=""
           w-bubble="false"
+          w-thumbs={1}
         />
         <div className={stylesCom.group}>
           <wup-level w-name="readonly" readonly w-initValue={59} />
@@ -109,10 +119,52 @@ export default function LevelControlView() {
           w-step={5}
           w-initValue={60}
         />
+        <wup-level
+          w-name="price"
+          w-label="Range (option thumbs: 2)"
+          w-thumbs={2}
+          w-to={1000}
+          w-step={10}
+          w-postfix=" $"
+          w-bubble
+          w-initValue="200, 800"
+        />
+        <wup-level
+          w-name="thresholds"
+          w-label="Points on the scale with zones painted via css-vars --p1, --p2... (option thumbs: 3)"
+          class={styles.zones}
+          w-thumbs={3}
+          w-postfix="%"
+          w-bubble="edit"
+          w-initValue="40, 60, 80"
+        />
+        <wup-level
+          w-name="marks"
+          w-label="Tick marks: user selects their values only (option step as array) & restricted by min 10"
+          w-step="0, 10, 25, 50, 100"
+          w-min={10}
+          w-thumbs={2}
+          w-initValue="10, 50"
+        />
+        <wup-level
+          w-name="size"
+          w-label="Tick marks with text (option step as array of objects)"
+          w-to={4}
+          w-thumbs={2}
+          w-step="window.myLevelSizes"
+          w-initValue="1, 3"
+        />
         <div className={stylesCom.group}>
           <wup-level w-name="bass" w-isVertical w-bubble w-initValue={70} />
           <wup-level w-name="middle" w-isVertical w-bubble w-initValue={40} w-min={20} w-max={80} />
-          <wup-level w-name="treble" w-isVertical w-bubble="edit" w-postfix="%" w-initValue={55} />
+          <wup-level
+            w-name="treble"
+            w-isVertical
+            w-bubble="edit"
+            w-postfix="%"
+            w-step="0, 25, 50, 75, 100"
+            w-initValue={50}
+          />
         </div>
         <wup-level //
           w-name="saveUrlLevel"
