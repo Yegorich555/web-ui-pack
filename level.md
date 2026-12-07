@@ -106,19 +106,6 @@ Recommended set: **A1–A9, B1–B3, C1–C4**. That is about −60 lines with n
 - [ ] Optional: a `wup-readonly` mixin (`&[readonly], [readonly] &`) used by every control.
   - Other controls only use `&[readonly]`, so a readonly form leaves them unstyled: radio, switch, selectMany, text, textRich.
 
-## Bugs found along the way (for /code-review, outside /simplify)
-
-1. **Storage written on every frame.**
-   - With `debounceMs: 0`, every drag frame and arrow auto-repeat calls `setValue` → `storageSet` (baseControl.ts:1055).
-   - `storage: "url"` → `history.replaceState` per frame. Safari throws a SecurityError after 100 calls in 30 s (under 2 s of dragging), and the URL may keep a stale value.
-   - `localStorage` → a sync write per frame plus a `storage` event in every other tab.
-   - Fix: debounce the url write in `baseControl.storageSet`, or skip storage while `[dragging]` and write once on pointerup.
-2. **With `thumbs > 1`, errors reach the first thumb only.**
-   - `goShowError(err, this.$refInput)` and the `aria-describedby` from `$ariaSpeak` only reach the first input. The "to" thumb doesn't describe a `max` error, and "cleared" isn't announced on the 2nd thumb.
-   - Fix: override `goShowError` to target a group element (radio does this at radio.ts:310), or export `toggleDescribedBy` and apply it to all `$refInputs`.
-3. **`thumbs` reduced via API mid-edit.** If `thumbs` is reduced while the user types in the bubble editor, `#edit` can point past `$refInputs`, and `done()` calls `undefined.focus()` (L632-633).
-   - Fix: a boolean `#edit` with `#active` as the index. `#active` is clamped in `renderInputs`.
-
 ## Checked and rejected
 
 - **Small helpers.** A clamp helper (`mathClamp`), a helper for `dispatchEvent(new Event("change"))`, and a helper for `typeof step === "number" && step > 0`: each costs about as many lines as it saves. Routing `levels` through `#step()` changes rounding for step "any" and for marks.

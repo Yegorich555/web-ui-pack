@@ -2,7 +2,7 @@ import { AttributeMap, AttributeTypes, inheritDefaults } from "../baseElement";
 import { mathFixFP, mathScaleValue } from "../helpers/math";
 import WUPPopupElement from "../popup/popupElement";
 import { PopupOpenCases } from "../popup/popupElement.types";
-import WUPBaseControl, { SetValueReasons } from "./baseControl";
+import WUPBaseControl, { SetValueReasons, toggleDescribedBy } from "./baseControl";
 import WUPNumberControl from "./number";
 
 WUPNumberControl.$use();
@@ -429,7 +429,7 @@ export default class WUPLevelControl<
       this.isSlider() && !this.$isDisabled && !this.$isReadOnly && this.gotPointerDown(e);
     // otherwise label click focuses the first input (labelable element): number control in popup (focused on pointerup) loses focus
     // OR another thumb loses focus (option `thumbs` > 1)
-    this.$refLabel.onclick = (e) => (this.#edit != null || this.$refInputs.length > 1) && e.preventDefault();
+    this.$refLabel.onclick = (e) => (this.#isEdit || this.$refInputs.length > 1) && e.preventDefault();
   }
 
   /** Called when user presses pointer on control: the whole control is interactive (not only input[type=range] with css pointer-events: none)
@@ -550,7 +550,7 @@ export default class WUPLevelControl<
       this.#editor ??= this.renderEditor();
       const el = this.#editor;
       el.parentElement !== p && p.replaceChildren(el);
-      if (this.#edit == null) {
+      if (!this.#isEdit) {
         const [lo, hi] = this.#limits(k);
         // allowed range: error is shown in number control, this control gets the nearest allowed value
         el.$options.validations = { min: lo, max: hi };
@@ -580,13 +580,15 @@ export default class WUPLevelControl<
 
   /** Number control in popup (see $options.bubble "edit"); it lives while popup is shown */
   #editor?: WUPNumberControl;
-  /** Index of thumb which value user types in number control in popup (see goEdit) */
-  #edit?: number;
+  /** True if user types value of active thumb in number control in popup (see goEdit);
+   * active thumb isn't changed meanwhile: focusout of number control (applies value) happens before focusin of another thumb;
+   * option `thumbs` reduced via API: active one is clamped to the last thumb (the last value is kept on converting) */
+  #isEdit = false;
   /** Called on click without move & Enter (see $options.bubble "edit"): focuses number control in popup to type value of active thumb;
    * Enter & focus out apply value (not rounded to step), Escape cancels; Enter & Escape return focus to thumb */
   protected goEdit(): void {
     this.goShowBubble();
-    this.#edit = this.#active;
+    this.#isEdit = true;
     const el = this.#editor!;
     // option selectOnFocus: typed value replaces current one
     el.$isReady ? el.focus() : (el.$options.autoFocus = true); // otherwise focus handlers aren't ready yet
@@ -623,11 +625,11 @@ export default class WUPLevelControl<
     el.$initValue = this.toArray(this.#current)[this.#active];
     el.$onChange = (e) => e.stopPropagation(); // not related to form & this control
     const done = (isApply: boolean, isBack: boolean): void => {
-      const k = this.#edit;
-      if (k == null) {
+      if (!this.#isEdit) {
         return; // already done: ex. focus returns to control
       }
-      this.#edit = undefined;
+      this.#isEdit = false;
+      const k = this.#active;
       this.goHideBubble();
       const i = this.$refInputs[k];
       isBack && i.focus();
@@ -885,7 +887,7 @@ export default class WUPLevelControl<
       const el = this.#editor;
       if (!el) {
         b.textContent = texts[this.#active] ?? "";
-      } else if (this.#edit == null) {
+      } else if (!this.#isEdit) {
         el.$value = a[this.#active]; // number control in popup follows value while user doesn't type it
       }
     }
@@ -897,12 +899,53 @@ export default class WUPLevelControl<
     return mathScaleValue(v, this._opts.from, this._opts.to, 0, 100) || 0; // NaN when from === to
   }
 
+  /** Reason of the current setValue call: storageSet is called inside it */
+  #reason?: SetValueReasons;
   protected override setValue(v: ValueType | undefined, reason: SetValueReasons): boolean | null {
     clearTimeout(this.#inputTimer); // value set via API cancels pending user input
     this.#next = undefined;
+    this.#reason = reason;
     const r = super.setValue(v, reason);
+    this.#reason = undefined;
     this.renderLevel(v);
     return r;
+  }
+
+  #storageTimer?: ReturnType<typeof setTimeout>;
+  /** User input is saved (& synced with other controls) after 300ms of pause: value is changed per frame while user drags thumb
+   * OR holds key, but browsers rate-limit `history.replaceState` (option storage "url": Safari throws after 100 calls per 30s) */
+  protected override storageSet(v: ValueType | undefined): void {
+    clearTimeout(this.#storageTimer);
+    this.#storageTimer = undefined;
+    if (this.#reason === SetValueReasons.userInput) {
+      this.#storageTimer = setTimeout(() => {
+        this.#storageTimer = undefined;
+        super.storageSet(v);
+      }, 300);
+    } else {
+      super.storageSet(v);
+    }
+  }
+
+  /** Option `thumbs` > 1: error describes every thumb (base applies it to $refInput only) */
+  protected override goShowError(err: string, target: HTMLElement): void {
+    super.goShowError(err, target);
+    this.#applyError(this.$refError, err);
+  }
+
+  protected override goHideError(): void {
+    const p = this.$refError;
+    super.goHideError();
+    this.#applyError(p, "");
+  }
+
+  /** Sets validity & aria-describedby of error to every input; empty `err` removes them */
+  #applyError(p: HTMLElement | undefined, err: string): void {
+    p &&
+      this.$refInputs.forEach((i) => {
+        i.setCustomValidity?.(err); // span[role] for option type progressbar/meter has no validity
+        toggleDescribedBy(i, p.id, !!err);
+      });
   }
 
   /** Called on options changes: renders tick marks (option step as marks) & updates values used for snapping */
@@ -1003,9 +1046,15 @@ export default class WUPLevelControl<
     this.#stopDragging();
     clearTimeout(this.#declineTimer);
     clearTimeout(this.#inputTimer);
+    // pending user input is saved at once: otherwise it's lost
+    if (this.#storageTimer) {
+      clearTimeout(this.#storageTimer);
+      this.#storageTimer = undefined;
+      super.storageSet(this.$value);
+    }
     this.#next = undefined;
     this.#editor = undefined;
-    this.#edit = undefined;
+    this.#isEdit = false;
     this.$refBubble?.remove();
     this.$refBubble = undefined;
   }
