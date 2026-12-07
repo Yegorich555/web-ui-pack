@@ -1,8 +1,8 @@
 # Level: /simplify review (2026-12-07)
 
 Scope: [src/controls/level.ts](src/controls/level.ts), [src/controls/level.scss](src/controls/level.scss).
-Four reviews were run: reuse, simplification, efficiency and altitude. Nothing has been applied yet.
-Recommended set: **A1–A9, B1–B3, C1–C4**. That is about −60 lines with no behaviour change.
+Four reviews were run: reuse, simplification, efficiency and altitude.
+Recommended set: **B1–B3, C1–C4** (no behaviour change).
 
 ## A. Local to level.ts (no behaviour change)
 
@@ -14,29 +14,6 @@ Recommended set: **A1–A9, B1–B3, C1–C4**. That is about −60 lines with n
   // marks: browser moves by 10% of bar that can be less than distance between marks
   else if (this.#marks.length && (k === "PageUp" || k === "PageDown")) d = k === "PageUp" ? 10 : -10;
   ```
-- [ ] **A2** (~−7), L844-893: merge `renderLevel` and `renderBar` into `renderLevel(v, isDeclined?)`. `levels()` then runs once per render instead of twice, and `isSlider()` moves out of the per-input loop. `declineInput` calls `renderLevel(this.toValue(a), true)`. The protected `renderBar` is removed.
-- [ ] **A3** (~−3), L827: `levels(v = this.#current)` calls `toArray` itself, and `concat` already copies so `slice()` goes. This replaces 4× `this.levels(this.toArray(this.#current))` (L446, L741, L784, L816).
-- [ ] **A4** (~−4):
-  - `gotInput` (L783-788) reuses `#limits(k, a = this.toArray(this.#current))`.
-  - `gotIncrement` (L749) uses `this.#fit(mathFixFP(was + d * this.#step()), Math.min(from, to), Math.max(from, to))` instead of its own clamp. When there are no marks, `#fit` is a plain clamp.
-- [ ] **A5** (~−4), L582: `#editor` becomes a getter, `this.$refBubble?.firstElementChild as WUPNumberControl | null`. The popup arrow is a sibling, not a child. This removes the 3 resets (L561, L576, L1007) and the `el.parentElement !== p` check.
-- [ ] **A6** (~−3), L371-386: in `renderInputs`, `const isSwap = isSlider !== this.isSlider(); arr.splice(isSwap ? 0 : cnt).forEach((el) => el.remove());`. After that, `this.$refInputs = arr` is unnecessary because it is the same array.
-- [ ] **A7** (~−4), L953-959: shorter start to the `convertValue` callback. Unchanged paths must return `v` itself, because `convertValue` compares with `!==`.
-  ```ts
-  if (n === 1) return Array.isArray(v) ? this.toValue(v) : v;
-  const a = this.toArray(v).sort((x, y) => x - y);
-  if (!a.length || a.length === n) return v;
-  ```
-- [ ] **A8** (~−3 to −7), L930-936: set the `marks` and `aria-hidden` attributes once in `renderControl`, then insert with `this.$refFill.after(box)`.
-  - Option: keep the box in the track permanently (~−7 lines). Test snapshots change, and the JSDoc at L288 needs updating.
-- [ ] **A9** (~−2), L303 and L311: add a top-level `function parseNumbers(s: string): number[] | undefined` for the repeated `split(",").map(Number.parseFloat)` + `every(Number.isFinite)`.
-- [ ] **A10** (~0), L779-782: move the readonly rollback from `gotInput` into the `t.oninput` listener, following the "guards at call site" rule:
-  ```ts
-  t.oninput = (e) => this.$isReadOnly ? this.renderLevel(this.#current) : this.gotInput(...);
-  ```
-  - Use `#current`, not `$value`: a debounce may be pending.
-  - Catch: the editor's `done()` (L637) is currently blocked when readonly is switched on mid-edit, so it needs its own guard.
-- [ ] Optional (clarity only), L260 and L262: the `min`/`max` validation rules use `(c as WUPLevelControl).toArray(v)` instead of `([] as number[]).concat(v)`.
 
 ## B. Cheap performance fixes (no behaviour change)
 
@@ -108,6 +85,7 @@ Recommended set: **A1–A9, B1–B3, C1–C4**. That is about −60 lines with n
 
 ## Checked and rejected
 
+- **Validation rules via `toArray`** (`(c as WUPLevelControl).toArray(v)` in rules min/max): longer after prettier, no clearer.
 - **Small helpers.** A clamp helper (`mathClamp`), a helper for `dispatchEvent(new Event("change"))`, and a helper for `typeof step === "number" && step > 0`: each costs about as many lines as it saves. Routing `levels` through `#step()` changes rounding for step "any" and for marks.
 - **`#marks` vs `$refMarks` children.** Both are needed: sorted numbers for snapping and keys, elements for display.
 - **`#texts`.** Recomputing it would show the allowed value in the bubble during a declined input.
