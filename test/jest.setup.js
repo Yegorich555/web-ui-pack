@@ -108,6 +108,30 @@ HTMLElement.prototype.dispatchEvent = function dispatchEventFix(/** @type Event 
   return origDispatch.call(this, e);
 };
 
+// jsdom doesn't support handler-properties of pointer events (`onpointerdown` etc.)
+const origAddEventListener = EventTarget.prototype.addEventListener;
+["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach((type) => {
+  const key = `on${type}`;
+  if (key in HTMLElement.prototype) {
+    return;
+  }
+  const handlers = new WeakMap();
+  Object.defineProperty(HTMLElement.prototype, key, {
+    configurable: true,
+    get: function getV() {
+      return handlers.get(this) ?? null;
+    },
+    set: function setV(fn) {
+      !handlers.has(this) &&
+        origAddEventListener.call(this, type, (e) => {
+          handlers.get(this)?.call(this, e) === false && e.preventDefault(); // like browser: returned `false` cancels event
+        });
+      handlers.set(this, typeof fn === "function" ? fn : null);
+    },
+  });
+});
+Element.prototype.setPointerCapture ||= () => {}; // it's not implemented in jsdom
+
 Element.prototype.scrollIntoView ||= () => {};
 // Web Animations API isn't implemented in jsdom: it's required for wup-notify (form shows it on submit)
 Element.prototype.animate ||= () => ({ play: () => {}, pause: () => {}, cancel: () => {} });

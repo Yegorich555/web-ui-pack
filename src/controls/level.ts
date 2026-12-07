@@ -304,9 +304,14 @@ export default class WUPLevelControl<
     return super.parseAttr(type, attrValue, propName, attrName);
   }
 
-  /** Returns number OR array of numbers separated by comma (option `thumbs` > 1) */
+  /** Returns number OR array of numbers separated by comma (option `thumbs` > 1); not numbers are skipped (empty text => undefined) */
   override parse(text: string): ValueType | undefined {
-    return this.toValue(text.split(",").map(Number.parseFloat));
+    return this.toValue(
+      text
+        .split(",")
+        .map(Number.parseFloat)
+        .filter((v) => !Number.isNaN(v))
+    );
   }
 
   override valueToStorage(v: ValueType | null): string | null {
@@ -428,11 +433,15 @@ export default class WUPLevelControl<
       const k = this.$refInputs.indexOf(e.target as HTMLInputElement);
       k > -1 && this.#setActive(k);
     });
-    this.$refLabel.onpointerdown = (e) =>
+    // WARN: handlers return nothing: returned `false` cancels event (readonly control isn't focused by click)
+    this.$refLabel.onpointerdown = (e) => {
       this.isSlider() && !this.$isDisabled && !this.$isReadOnly && this.gotPointerDown(e);
+    };
     // otherwise label click focuses the first input (labelable element): number control in popup (focused on pointerup) loses focus
     // OR another thumb loses focus (option `thumbs` > 1)
-    this.$refLabel.onclick = (e) => (this.#isEdit || this.$refInputs.length > 1) && e.preventDefault();
+    this.$refLabel.onclick = (e) => {
+      (this.#isEdit || this.$refInputs.length > 1) && e.preventDefault();
+    };
   }
 
   /** Called when user presses pointer on control: the whole control is interactive (not only input[type=range] with css pointer-events: none)
