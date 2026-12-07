@@ -295,9 +295,6 @@ export default class WUPLevelControl<
   $refBubble?: WUPPopupElement;
 
   override parseAttr(type: AttributeTypes, attrValue: string, propName: string, attrName: string): any {
-    if (attrValue === "" && (propName === "min" || propName === "max")) {
-      return null; // otherwise empty string is parsed as 0
-    }
     if (propName === "step" && Number.isNaN(+attrValue)) {
       // marks: values separated by comma OR global reference
       return attrValue.includes(",")

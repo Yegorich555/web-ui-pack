@@ -2,18 +2,8 @@
 
 Scope: [src/controls/level.ts](src/controls/level.ts), [src/controls/level.scss](src/controls/level.scss).
 
-## D. Deeper fixes in base classes (they remove Level's special cases but touch other files)
-
-- [ ] **D1**, `baseElement.parseAttr` (baseElement.ts:655): an empty number attribute gives `cloneValue($defaults[prop])` instead of `0`, the same rule as a removed attribute.
-  - Removes the `min`/`max` branch of Level's `parseAttr` (L298-300).
-  - Also fixes `w-firstweekday=""` → 0 in calendar.ts:270 and date.ts:170.
-  - Risk: low.
-
 ## Checked and rejected
 
-- **Validation rules via `toArray`** (`(c as WUPLevelControl).toArray(v)` in rules min/max): longer after prettier, no clearer.
-- **Passing `a` from `gotInput` into `declineInput`**: with option `thumbs` > 1 the array is the value itself (`toValue`), so it needs a copy anyway; no gain.
-- **Small helpers.** A clamp helper (`mathClamp`), a helper for `dispatchEvent(new Event("change"))`, and a helper for `typeof step === "number" && step > 0`: each costs about as many lines as it saves. Routing `levels` through `#step()` changes rounding for step "any" and for marks.
 - **`#marks` vs `$refMarks` children.** Both are needed: sorted numbers for snapping and keys, elements for display.
 - **`#texts`.** Recomputing it would show the allowed value in the bubble during a declined input.
 - **Drag and scroll helpers.** `onScroll` forces `overflow:hidden`/`touch-action:none` and turns swipes into increments. `onSwipe` ignores the mouse and handles horizontal swipes only. The 8px threshold is a local constant in sortElement.
@@ -33,5 +23,4 @@ Scope: [src/controls/level.ts](src/controls/level.ts), [src/controls/level.scss]
 - **Transitions on layout properties.** Small absolutely-positioned elements, and they're off while dragging.
 - **`setupInput` loops and the `validations` getter.** The loops match radio, and the getter is the single source for required, rules and `[required]`, as Date does.
 - **`toArray`/`toValue` around the thumb count.** Matches Calendar/Date `multiple`.
-- **`$isEmpty` with `null`.** It can't move to base, because baseCombo keeps `null` as a value.
 - **`declineInput` timers and `debounceMs`.** Decided earlier (same as TextControl).

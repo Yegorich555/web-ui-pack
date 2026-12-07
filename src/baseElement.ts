@@ -653,6 +653,9 @@ export default abstract class WUPBaseElement<
       case AttributeTypes.bool:
         return attrValue !== "false";
       case AttributeTypes.number: {
+        if (!attrValue) {
+          return this.#ctr.cloneValue(this.#ctr.$defaults[propName]); // the same as removed attr; otherwise `+""` is 0
+        }
         const v = +attrValue;
         if (Number.isNaN(v)) {
           this.throwError(`Expected number for attribute [${attrName}] but pointed '${attrValue}'`);
