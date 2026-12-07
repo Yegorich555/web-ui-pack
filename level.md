@@ -2,59 +2,12 @@
 
 Scope: [src/controls/level.ts](src/controls/level.ts), [src/controls/level.scss](src/controls/level.scss).
 
-## C. level.scss
-
-- [ ] **C1** (−4): merge the two `&[readonly], [readonly] &, &[w-type]` lists (L31 and L225):
-
-  ```scss
-  &[readonly], [readonly] &, &[w-type] {
-    cursor: initial;
-    [thumb] { display: none; }
-  }
-  ```
-
-- [ ] **C2** (−4), L231-245: use `&:not([dragging])` instead of resetting `transition: none`:
-
-  ```scss
-  @media not all and (prefers-reduced-motion) {
-    &:not([dragging]) {
-      [fill] { transition: inline-size var(--anim), inset-inline-start var(--anim); }
-      [thumb] { transition: inset-inline-start var(--anim); }
-    }
-  }
-  ```
-
-- [ ] **C3** (−2): drop `inset-inline-start: 0` on `[fill]` (L131) and `[thumb]` (L204). JS sets it before the first paint. Needs one visual check.
-- [ ] **C4** (0): declare `--gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em)` next to `--thumb`.
-  - L153 becomes `gap: var(--gap)`.
-  - L197 becomes `calc(var(--gap) + 1.2em)`; 1.2em is the mark's line-height.
-  - This removes the duplicated calc and the unexplained `1.45em`.
-
 ## D. Deeper fixes in base classes (they remove Level's special cases but touch other files)
 
 - [ ] **D1**, `baseElement.parseAttr` (baseElement.ts:655): an empty number attribute gives `cloneValue($defaults[prop])` instead of `0`, the same rule as a removed attribute.
   - Removes the `min`/`max` branch of Level's `parseAttr` (L298-300).
   - Also fixes `w-firstweekday=""` → 0 in calendar.ts:270 and date.ts:170.
   - Risk: low.
-- [ ] **D2**, `baseElement.#callChanges`: call `mergeDefaults(this._opts)` before `gotChanges`, and before `gotRender` on first connect.
-  - Removes the `this._opts.type ?? d.type` and `thumbs ?? d.thumbs` fallbacks (L365-367).
-  - Risk: low (`mergeDefaults` is idempotent).
-- [ ] **D3**, `baseControl.gotChanges`: when options change, reset `_isValid` and re-validate silently if `$refError` is shown. Also call `goHideError()` in the empty-rules branch of `goValidate` (baseControl.ts:759-765).
-  - Removes `_isValid = undefined; goHideError()` from `renderInputs` (L373-374).
-  - Also fixes Date `min`/`max`/`exclude` changes.
-  - Risk: medium. Run every control's suite and pick a `fromCase` that `onChangeSmart` doesn't swallow.
-- [ ] **D4**, base keydown listener (baseControl.ts:1134): skip events that an inner WUP control already got, for example when the nearest control ancestor of `e.target` isn't `this`.
-  - Removes the early return in `gotKeyDown` (L666-668) and part of TextRich's `isInp`/`isBar` checks (textRich.ts:1684-1699).
-  - Also fixes a latent bug: Escape in a nested control clears the outer one unless the inner one prevents default.
-  - Risk: low to medium.
-- [ ] **D5**, Home/End and non-mark PageUp/PageDown go through `gotIncrement`.
-  - Home/End: `∓Infinity`, which is already clamped to from/to or the last mark.
-  - Page keys: 10% of the range, as the browser does.
-  - Removes the `setTimeout` "select current position" workaround (L705-707).
-  - Risk: low to medium; the page increment must match native behaviour.
-- [ ] **D6**: one shared mixin, or a rule in popupElement.scss, for a popup that holds a control. `level.scss:253-262` copies `textRich.scss:334-342` (`padding: 0; border-radius; overflow: visible; margin: 0`).
-- [ ] Optional: a `wup-readonly` mixin (`&[readonly], [readonly] &`) used by every control.
-  - Other controls only use `&[readonly]`, so a readonly form leaves them unstyled: radio, switch, selectMany, text, textRich.
 
 ## Checked and rejected
 

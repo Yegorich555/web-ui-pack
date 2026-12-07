@@ -27,12 +27,8 @@
 
 :host {
   --thumb: var(--ctrl-level-thumb);
-
-  &[readonly],
-  [readonly] &,
-  &[w-type] {
-    cursor: initial;
-  }
+  // between track & text of mark: thumb doesn't overlap text
+  --mark-gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em);
 
   // the whole label is interactive: pointer is handled via js
   // WARN: own elements only (`> label`): not number control in popup (option bubble)
@@ -127,8 +123,7 @@
   // filled part: from `from` to value OR between the first & the last thumbs (option thumbs)
   [fill] {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0; // it's set via js
+    inset-block-start: 0; // inset-inline-start is set via js
     block-size: 100%;
     border-radius: inherit;
     background: var(--ctrl-level);
@@ -150,7 +145,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em); // between track & text: thumb doesn't overlap text
+    gap: var(--mark-gap);
     white-space: nowrap;
     line-height: 1.2;
 
@@ -194,14 +189,13 @@
 
   // space for text of marks: gap + line-height
   [track]:has([mark]:not(:empty)) {
-    margin-block-end: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 1.45em);
+    margin-block-end: calc(var(--mark-gap) + 1.2em);
   }
 
   // per value (option thumbs); positions are set via js (+ css-vars --p1, --p2... on [track])
   [thumb] {
     position: absolute;
-    inset-block-start: calc(50% - var(--thumb) / 2);
-    inset-inline-start: 0;
+    inset-block-start: calc(50% - var(--thumb) / 2); // inset-inline-start is set via js
     margin-inline-start: calc(var(--thumb) / -2); // centered at the position
     width: var(--thumb);
     height: var(--thumb);
@@ -222,25 +216,24 @@
     }
   }
 
-  &[readonly] [thumb],
-  [readonly] & [thumb],
-  &[w-type] [thumb] {
-    display: none;
+  &[readonly],
+  [readonly] &,
+  &[w-type] {
+    cursor: initial;
+
+    [thumb] {
+      display: none;
+    }
   }
 
+  // not during the dragging: otherwise thumb is behind of pointer
   @media not all and (prefers-reduced-motion) {
-    [fill] {
+    &:not([dragging]) [fill] {
       transition: inline-size var(--anim), inset-inline-start var(--anim);
     }
 
-    [thumb] {
+    &:not([dragging]) [thumb] {
       transition: inset-inline-start var(--anim);
-    }
-
-    // otherwise thumb is behind of pointer during the dragging
-    &[dragging] [fill],
-    &[dragging] [thumb] {
-      transition: none;
     }
   }
 
