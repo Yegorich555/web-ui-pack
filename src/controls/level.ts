@@ -271,7 +271,7 @@ export default class WUPLevelControl<
     isVertical: false,
     postfix: "",
     renderValue: (v, _percent, control) => {
-      const { step, postfix } = control.$options;
+      const { step, postfix } = control._opts; // not $options: it creates observer (lazy) & get-trap per frame of dragging
       const m = Array.isArray(step) && step.find((x) => typeof x === "object" && x.value === v);
       return (m && (m as WUP.Level.Mark).text) || `${v}${postfix}`;
     },
@@ -909,7 +909,8 @@ export default class WUPLevelControl<
     this.#reason = reason;
     const r = super.setValue(v, reason);
     this.#reason = undefined;
-    this.renderLevel(v);
+    // not ready: rendered on ready; inside gotChanges: rendered at the end of it
+    r !== null && !this.#inChanges && this.renderLevel(v);
     return r;
   }
 
@@ -979,12 +980,16 @@ export default class WUPLevelControl<
     }
   }
 
+  /** True while gotChanges is in progress: setValue (initValue, converting) skips rendering till the end of it */
+  #inChanges = false;
   protected override gotChanges(propsChanged: Array<keyof WUP.Level.Options | any> | null): void {
+    this.#inChanges = true;
     // before super: it applies aria-label etc. to $refInput; null on re-connect also (type could be changed while removed)
     const isThumbs = !propsChanged || propsChanged.includes("thumbs");
     (isThumbs || propsChanged.includes("type")) && this.renderInputs();
     super.gotChanges(propsChanged as any);
-    this.renderMarks(); // before converting value: new values snap to marks
+    // before converting value: new values snap to marks
+    (!propsChanged || ["step", "from", "to", "min", "max"].some((p) => propsChanged.includes(p))) && this.renderMarks();
 
     const { from, to, min, max, step, isVertical } = this._opts;
     const n = this.$refThumbs.length;
@@ -1038,6 +1043,7 @@ export default class WUPLevelControl<
     min != null ? s.setProperty("--min", `${this.toPercent(min)}%`) : s.removeProperty("--min");
     max != null ? s.setProperty("--max", `${this.toPercent(max)}%`) : s.removeProperty("--max");
 
+    this.#inChanges = false;
     this.renderLevel(this.#current);
   }
 

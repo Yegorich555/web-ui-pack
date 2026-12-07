@@ -1,48 +1,20 @@
 # Level: /simplify review (2026-12-07)
 
 Scope: [src/controls/level.ts](src/controls/level.ts), [src/controls/level.scss](src/controls/level.scss).
-Four reviews were run: reuse, simplification, efficiency and altitude.
-Recommended set: **B1–B3, C1–C4** (no behaviour change).
-
-## A. Local to level.ts (no behaviour change)
-
-- [ ] **A1** (~−15 lines), `gotKeyDown`, L679-700: replace the `switch` with 3 `if`s. The rtl flip applies to Left/Right only.
-  ```ts
-  let d = 0;
-  if (k === "ArrowUp" || k === "ArrowRight") d = 1;
-  else if (k === "ArrowDown" || k === "ArrowLeft") d = -1;
-  // marks: browser moves by 10% of bar that can be less than distance between marks
-  else if (this.#marks.length && (k === "PageUp" || k === "PageDown")) d = k === "PageUp" ? 10 : -10;
-  ```
-
-## B. Cheap performance fixes (no behaviour change)
-
-- [ ] **B1**, L274: the default `renderValue` reads `control._opts` instead of `control.$options`.
-  - Today every control builds the options Proxy (observer) at first render, which defeats the lazy init in baseElement.
-  - Every drag frame also pays the Proxy get-trap.
-- [ ] **B2**, L944: call `renderMarks()` only when needed:
-  ```ts
-  (!propsChanged || ["step", "from", "to", "min", "max"].some((p) => propsChanged.includes(p))) && this.renderMarks();
-  ```
-  Today any option change (label, name, validations…) rebuilds every `span[mark]`.
-- [ ] **B3**, L904: `setValue` uses `r !== null && this.renderLevel(v)`, so it skips rendering when the control isn't ready.
-  - Further option: a private `#inChanges` flag. `setupInitValue` and `convertValue` inside `gotChanges` would then skip rendering, because the final render at L998 runs anyway.
-  - Gain: 1 render instead of 2–3 per control at init.
-  - Don't reuse `_isStopChanges`: date, popup and notify toggle it.
-- [ ] Optional: when a drag goes past min/max, `declineInput` renders the bar a second time in the same frame.
-  - Cheap part: pass `a` from `gotInput` into `declineInput(k, x, a)`.
-  - Removing the double render entirely is moderate work. It only matters while the pointer is outside the allowed range.
 
 ## C. level.scss
 
 - [ ] **C1** (−4): merge the two `&[readonly], [readonly] &, &[w-type]` lists (L31 and L225):
+
   ```scss
   &[readonly], [readonly] &, &[w-type] {
     cursor: initial;
     [thumb] { display: none; }
   }
   ```
+
 - [ ] **C2** (−4), L231-245: use `&:not([dragging])` instead of resetting `transition: none`:
+
   ```scss
   @media not all and (prefers-reduced-motion) {
     &:not([dragging]) {
@@ -51,6 +23,7 @@ Recommended set: **B1–B3, C1–C4** (no behaviour change).
     }
   }
   ```
+
 - [ ] **C3** (−2): drop `inset-inline-start: 0` on `[fill]` (L131) and `[thumb]` (L204). JS sets it before the first paint. Needs one visual check.
 - [ ] **C4** (0): declare `--gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em)` next to `--thumb`.
   - L153 becomes `gap: var(--gap)`.
@@ -86,6 +59,7 @@ Recommended set: **B1–B3, C1–C4** (no behaviour change).
 ## Checked and rejected
 
 - **Validation rules via `toArray`** (`(c as WUPLevelControl).toArray(v)` in rules min/max): longer after prettier, no clearer.
+- **Passing `a` from `gotInput` into `declineInput`**: with option `thumbs` > 1 the array is the value itself (`toValue`), so it needs a copy anyway; no gain.
 - **Small helpers.** A clamp helper (`mathClamp`), a helper for `dispatchEvent(new Event("change"))`, and a helper for `typeof step === "number" && step > 0`: each costs about as many lines as it saves. Routing `levels` through `#step()` changes rounding for step "any" and for marks.
 - **`#marks` vs `$refMarks` children.** Both are needed: sorted numbers for snapping and keys, elements for display.
 - **`#texts`.** Recomputing it would show the allowed value in the bubble during a declined input.
