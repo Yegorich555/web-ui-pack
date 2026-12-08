@@ -25,71 +25,74 @@ declare global {
       text?: string;
     }
     interface NewOptions {
-      /** Role of control: `slider` - user changes value (keyboard/pointer);
-       * `progressbar` (progress of task) & `meter` (measurement in known range: disk usage, battery level)
-       *  are indicators: value is changed via API only, control isn't focusable (rendered `span[role]` instead of `input[type=range]`)
+      /** Role of control
+       * * `slider` - user changes value by pointer & keyboard
+       * * `progressbar` - progress of task; `meter` - measurement in known range (disk usage, battery level)
+       * * progressbar & meter are indicators: value is changed via API only, control isn't focusable & isn't validated
        * @defaultValue "slider" */
       type: "slider" | "progressbar" | "meter";
-      /** Value at the start of bar
+      /** Value at the start of bar; expected `from < to` (reversed bar isn't supported)
        * @defaultValue 0 */
       from: number;
       /** Value at the end of bar
        * @defaultValue 100 */
       to: number;
-      /** User can't select value less than min (physically restricted): user input is shown for a while and rolled back to min
-       * but validations.min - allows to select invalid value and shows error
+      /** The lowest value user can select: thumb is rolled back to it (restricted part of bar is dimmed)
+       * * use `validations.min` instead to allow lower value with error message
        * @defaultValue null */
       min: number | null;
-      /** User can't select value more than max (physically restricted): user input is shown for a while and rolled back to max
-       * but validations.max - allows to select invalid value and shows error
+      /** The highest value user can select: thumb is rolled back to it (restricted part of bar is dimmed)
+       * * use `validations.max` instead to allow higher value with error message
        * @defaultValue null */
       max: number | null;
-      /** Increment of value changed by user (keyboard/pointer); value set via API isn't rounded;
-       * array - tick marks on the bar (shared by all thumbs): user selects their values only
-       * * arrows move to the next mark, PageUp/PageDown to the 10th one
-       * * text of mark is text of value also (default renderValue): visible & announced by screen-readers;
-       *   it's centered on the mark: long texts at the ends overflow the control (increase css-var `--ctrl-level-padding`)
-       * * css: attr [on] - marks inside the filled part; attr [off] - marks restricted by options min, max
+      /** Increment of value changed by user (pointer, arrows, mouse wheel); value set via API isn't rounded
+       * * `0` - without rounding: arrows change value by 1% of bar
+       * * array - tick marks on the bar: user selects their values only; arrows move to the next mark, PageUp/PageDown by 10 marks
+       * * text of mark is text of value (default renderValue); long texts at the ends overflow the control: increase css-var `--ctrl-level-padding`
+       * * css: mark gets [on] inside the filled part & [off] outside of options min, max
        * * marks outside of options from, to are ignored
        * @example
+       * step: 5,
        * step: [0, 10, 25, 50, 100],
-       * step: [{ value: 0, text: "Junior" }, { value: 1, text: "Middle" }, { value: 2, text: "Senior" }], to: 2
+       * step: [{ value: 0, text: "Junior" }, { value: 1, text: "Middle" }, { value: 2, text: "Senior" }], to: 2,
        * @defaultValue 1 */
       step: number | Array<number | Mark>;
-      /** Debounce time to wait for user finishes dragging/pressing keys to start validate and provide $change event
-       * (bar & text are updated immediately)
-       * @defaultValue 0; */
+      /** Delay (ms) after user stops dragging/pressing keys before $value is changed (validation & $change event wait for it)
+       * * bar & text of value are updated at once
+       * @defaultValue 0 */
       debounceMs: number;
       /** Vertical layout: bar from bottom (`from`) to top (`to`)
        * @defaultValue false */
       isVertical: boolean;
-      /** Part after value: used in text of value (default renderValue) & in number control in popup (option bubble "edit")
+      /** Text after value: in text of value (default renderValue) & in number control of `bubble: "edit"`
        * @example
        * postfix: " °C", // value 21.5 => "21.5 °C"
        * @defaultValue "" */
       postfix: string;
-      /** Returns text of value: visible & announced by screen-readers (`aria-valuetext`); it isn't called for empty value
-       * @param percent position of value on the bar (not fitted to 0..100: value set via API isn't restricted)
-       * @defaultValue text of mark (option step) OR value + postfix: `${v}${control.$options.postfix}`
+      /** Returns text of value: visible & announced by screen-readers; it isn't called for empty value
+       * @param percent position of value on the bar: 0..100 (value set via API can be out of it)
+       * @defaultValue text of mark (option step) OR value + postfix
        * @example
        * renderValue: (v) => `${Math.floor(v / 60)}h ${v % 60}m`, */
       renderValue: (value: number, percent: number, control: WUPLevelControl<any>) => string;
-      /** Popup over the thumb: `true` - shows value while user drags the thumb;
-       * `"edit"` - number control instead of text in popup; user types value in it on click without move or Enter (instead of form submit);
-       * typed value is applied on Enter or focus out (Escape cancels): it isn't rounded to step but limited by options from, to, min, max
-       * (the nearest mark for option step as marks)
+      /** Popup over the thumb
+       * * `true` - shows text of value while user drags the thumb
+       * * `"edit"` - the same with number control: click without move OR Enter focuses it to type value
+       * * typed value is applied on Enter or focus out (Escape cancels): it's limited by options from, to, min, max & neighbors
+       *   (the nearest mark for step as marks) but isn't rounded to step
        * @defaultValue false */
       bubble: boolean | "edit";
-      /** Count of thumbs (values) on the bar: `1` - $value is number;
-       * `2` - range: $value is `[a, b]` & filled part is between thumbs; `3+` - points on the scale: $value is `[a, b, c...]`
-       * * $value is sorted array: thumb can't pass its neighbors (it stops at them)
-       * * pointer moves the nearest thumb; stacked thumbs (at the same position) are chosen by direction of dragging
-       * * empty value: thumbs are spread evenly between options from|min & to|max
-       * * every thumb has own `input[type=range]` (tab stop) labeled by label + `WUPLevelControl.$ariaThumb`
-       * * visible text: texts of values are joined by `WUPLevelControl.$delimiter`
-       * * css: positions of thumbs are set as variables `--p1`, `--p2`... on [track] (ex. to paint zones between thumbs)
-       * * changing the option converts $value & $initValue: `1` => the first value;
-       *   `2+` => missing values are spread evenly between the last one & to|max, extra values are removed (the first & the last are kept)
+      /** Count of thumbs (values) on the bar; `2+` - $value is sorted array (set it sorted via API)
+       * * `2` - range `[a, b]`: bar is filled between thumbs
+       * * `3+` - points on the scale `[a, b, c...]`
+       * * thumb can't pass its neighbors; pointer moves the nearest thumb
+       * * every thumb is a tab stop named as label + `WUPLevelControl.$ariaThumb` ("from", "to", "1 of 3"...)
+       * * visible text: values joined by `WUPLevelControl.$delimiter`
+       * * css-vars `--p1`, `--p2`... on [track] are positions of thumbs (ex. to paint zones between them)
+       * * changing the option converts $value & $initValue: extra values are removed (the first & the last are kept),
+       *   missing ones are added at the end
+       * @example
+       * thumbs: 2, // $value is [20, 80]
        * @defaultValue 1 */
       thumbs: number;
     }
@@ -98,7 +101,7 @@ declare global {
       /** Role of control: `slider` - user changes value; `progressbar` & `meter` - indicators (value is changed via API only)
        * @defaultValue "slider" */
       "w-type"?: "slider" | "progressbar" | "meter";
-      /** Value at the start of bar
+      /** Value at the start of bar; expected `from < to`
        * @defaultValue 0 */
       "w-from"?: number;
       /** Value at the end of bar
@@ -256,10 +259,12 @@ export default class WUPLevelControl<
   static $defaults: WUP.Level.Options = inheritDefaults(WUPBaseControl.$defaults, {
     validationRules: inheritDefaults(WUPBaseControl.$defaults.validationRules, {
       // option `thumbs` > 1: the first & the last values are checked
-      min: (v, setV) =>
-        (v == null || Math.min(...([] as number[]).concat(v)) < setV) && __wupln(`Min value is ${setV}`, "validation"),
-      max: (v, setV) =>
-        (v == null || Math.max(...([] as number[]).concat(v)) > setV) && __wupln(`Max value is ${setV}`, "validation"),
+      min: (v, setV, c) =>
+        (v == null || Math.min(...([] as number[]).concat(v)) < setV) &&
+        __wupln(`Min value is ${setV}${(c as WUPLevelControl)._opts.postfix}`, "validation"),
+      max: (v, setV, c) =>
+        (v == null || Math.max(...([] as number[]).concat(v)) > setV) &&
+        __wupln(`Max value is ${setV}${(c as WUPLevelControl)._opts.postfix}`, "validation"),
     }),
     type: "slider",
     from: 0,
@@ -322,9 +327,10 @@ export default class WUPLevelControl<
     return super.valueFromStorage(str.split("_").join(",")); // option `thumbs` > 1: values are joined by `_`
   }
 
-  /** Returns values as array: one item per thumb; empty value => [] */
+  /** Returns values as new array sorted ascending: one item per thumb (thumb `k` gets the k-th value); empty value => []
+   *  so user input gives sorted $value even if unsorted one is set via API */
   toArray(v: ValueType | number[] | undefined | null): number[] {
-    return v == null ? [] : ([] as number[]).concat(v);
+    return v == null ? [] : ([] as number[]).concat(v).sort((x, y) => x - y);
   }
 
   /** Returns value in format of $options.thumbs: number OR array (empty array => undefined) */
@@ -610,12 +616,12 @@ export default class WUPLevelControl<
   }
 
   /** Returns allowed range of value for thumb `k`: options from, to, min, max & neighbors (thumb can't pass them)
-   * @param a values per thumb */
-  #limits(k: number, a = this.toArray(this.#current)): [number, number] {
+   * @param a values per thumb; positions of thumbs by default (empty value: spread ones, see levels) */
+  #limits(k: number, a = this.levels()): [number, number] {
     const { from, to, min, max } = this._opts;
     return [
-      Math.max(min ?? -Infinity, Math.min(from, to), a[k - 1] ?? -Infinity),
-      Math.min(max ?? Infinity, Math.max(from, to), a[k + 1] ?? Infinity),
+      Math.max(min ?? -Infinity, from, a[k - 1] ?? -Infinity),
+      Math.min(max ?? Infinity, to, a[k + 1] ?? Infinity),
     ];
   }
 
@@ -747,11 +753,12 @@ export default class WUPLevelControl<
     }
   }
 
-  /** Called when user tries to increment/decrement value of active thumb via ArrowKeys/MouseWheel (+ PageUp/PageDown for marks)
+  /** Called when user tries to increment/decrement value of active thumb via ArrowKeys/MouseWheel (+ PageUp/PageDown for marks);
+   * result is on grid of step `from + n*step` (the same as pointer): off-grid value (clamped to min/max OR set via API) goes to the nearest one in direction
    * @param dir count of steps: positive to increment by `options.step`, negative to decrement; count of marks for option step as marks
    * @param e modifiers change the step: Shift => 10x, Ctrl => 100x */
   protected gotIncrement(dir: number, e: KeyboardEvent | WheelEvent): void {
-    const { from, to } = this._opts;
+    const { from, to, step } = this._opts;
     let d = dir;
     if (e.shiftKey) d *= 10;
     else if (e.ctrlKey) d *= 100;
@@ -764,7 +771,13 @@ export default class WUPLevelControl<
       d < 0 && m.reverse(); // the nearest one is the first
       v = m[Math.min(Math.abs(d), m.length) - 1] ?? was;
     } else {
-      v = this.#fit(mathFixFP(was + d * this.#step()), Math.min(from, to), Math.max(from, to)); // without marks it's clamp
+      let x = was + d * this.#step();
+      if (typeof step === "number" && step > 0) {
+        // the nearest grid value back to `was` (like browser stepUp/stepDown): 12 + 5 => 15, 12 - 5 => 10 (Math.round gives 5)
+        const n = mathFixFP((x - from) / step);
+        x = from + (d > 0 ? Math.floor(n) : Math.ceil(n)) * step;
+      }
+      v = this.#fit(mathFixFP(x), from, to); // without marks it's clamp
     }
     (v !== was || this.$isEmpty) && this.gotInput(k, v); // empty value & value isn't changed (ArrowDown at `from`) => select current position
   }
@@ -837,11 +850,10 @@ export default class WUPLevelControl<
    * (rounded to step OR the nearest mark for option step as marks)
    * @param v value OR values per thumb; current value by default */
   levels(v: ValueType | number[] | undefined = this.#current): number[] {
-    const r = this.toArray(v); // new array
+    const r = this.toArray(v); // new sorted array
     const n = this.$refThumbs.length;
-    const { from, to, min, max, step } = this._opts;
-    const lo = min ?? from;
-    const hi = max ?? to;
+    const { from, step } = this._opts;
+    const [lo, hi] = this.#limits(0, []); // without neighbors: options from, to, min, max
     for (let k = r.length; k < n; ++k) {
       let x = n > 1 ? lo + ((hi - lo) * k) / (n - 1) : lo;
       typeof step === "number" && step > 0 && (x = from + Math.round((x - from) / step) * step);
@@ -893,10 +905,14 @@ export default class WUPLevelControl<
     if (!isDeclined) {
       const isSlider = this.isSlider();
       const isJoined = this.$refInputs.length < a.length; // indicator with several values: single span[role] announces all of them
+      const { type, from } = this._opts;
       this.$refInputs.forEach((i, k) => {
         isSlider && (i.value = pos[k].toString()); // browser fits it to from, to, step itself
         // otherwise screen-readers get value fitted by browser (value 12 with step 5 => 10)
-        this.setAttr.call(i, "aria-valuenow", !isJoined && a[k]?.toString());
+        let now = isJoined ? undefined : a[k];
+        // required for meter (progressbar without it is indeterminate): `from` for empty value, the first one for several values
+        type === "meter" && (now = a[k] ?? from);
+        this.setAttr.call(i, "aria-valuenow", now?.toString());
         this.setAttr.call(i, "aria-valuetext", isJoined ? this.$refValue.textContent : texts[k]);
       });
     }
@@ -960,11 +976,9 @@ export default class WUPLevelControl<
   /** Called on options changes: renders tick marks (option step as marks) & updates values used for snapping */
   protected renderMarks(): void {
     const { from, to, step, min, max } = this._opts;
-    const lo = Math.min(from, to);
-    const hi = Math.max(from, to);
     const arr = (Array.isArray(step) ? step : [])
       .map((m) => (typeof m === "number" ? { value: m } : m))
-      .filter((m) => m.value >= lo && m.value <= hi)
+      .filter((m) => m.value >= from && m.value <= to)
       .sort((x, y) => x.value - y.value);
     this.#marks = arr.map((m) => m.value);
 
@@ -1000,21 +1014,21 @@ export default class WUPLevelControl<
     const { from, to, min, max, step, isVertical } = this._opts;
     const n = this.$refThumbs.length;
     if (isThumbs) {
-      // convert values to format of option `thumbs`: `1` => the first value; `2+` => sorted array:
+      // convert values to format of option `thumbs`: `1` => the first value; `2+` => sorted array (see toArray):
       // missing values are spread evenly between the last one & to|max (the nearest marks for option step as marks),
       // extra values are removed (the first & the last are kept)
       this.convertValue((v) => {
         if (n === 1) {
           return Array.isArray(v) ? this.toValue(v) : v;
         }
-        const a = this.toArray(v).sort((x, y) => x - y);
+        const a = this.toArray(v);
         if (!a.length || a.length === n) {
           return v; // the same value is required: otherwise it's treated as changed
         }
         a.length > n && a.splice(n - 1, a.length - n);
         const last = a[a.length - 1];
         const m = n - a.length;
-        const hi = max ?? to;
+        const [, hi] = this.#limits(0, []); // without neighbors: options to, max
         for (let j = 1; j <= m; ++j) {
           a.push(mathFixFP(this.#fit(last + ((hi - last) * j) / m, Math.min(last, hi), Math.max(last, hi))));
         }
