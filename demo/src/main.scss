@@ -1,5 +1,5 @@
 $h1Height: 50px;
-$navWidth: 120px;
+$navWidth: 160px;
 
 h1 {
   height: $h1Height;
@@ -112,10 +112,23 @@ a.headerLink {
       list-style-type: none;
 
       a {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         padding: 10px;
         text-decoration: none;
         color: inherit;
+
+        > svg {
+          flex: none;
+          width: 16px;
+          height: 16px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.5;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
 
         &:hover {
           color: $hoverColor;

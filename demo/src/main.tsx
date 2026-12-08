@@ -51,45 +51,48 @@ interface IRoute {
   url?: string;
   el: React.FunctionComponent;
   isNested?: boolean;
+  /** Path data of the icon: 16x16 grid, stroke styles are in main.scss */
+  icon: string;
 }
 const baseURL = process.env.BASE_URL || "/";
 
+// prettier-ignore
 const routes: IRoute[] = [
   ...[
-    { path: "spin", el: SpinView },
-    { path: "circle", el: CircleView },
-    { path: "popup", el: PopupView },
-    { path: "tooltip", el: TooltipView },
-    { path: "dropdown", el: DropdownView },
-    { path: "modal", el: ModalView },
-    { path: "modal-alert", label: "Alert", el: ModalAsAlertView },
-    { path: "notify", el: NotifyView },
-    { path: "sort", el: SortView },
+    { path: "spin", el: SpinView, icon: "M8 1.75v2.5M8 11.75v2.5M1.75 8h2.5M11.75 8h2.5M3.6 3.6l1.75 1.75M10.65 10.65l1.75 1.75M3.6 12.4l1.75-1.75M10.65 5.35l1.75-1.75" },
+    { path: "circle", el: CircleView, icon: "M9.51 1.94A6.25 6.25 0 0 1 12.34 12.5L11.3 11.42A4.75 4.75 0 0 0 9.15 3.39zM9.72 14.01A6.25 6.25 0 0 1 2.06 9.93L3.48 9.47A4.75 4.75 0 0 0 9.31 12.57zM1.84 6.91A6.25 6.25 0 0 1 6.49 1.94L6.85 3.39A4.75 4.75 0 0 0 3.32 7.18z" },
+    { path: "popup", el: PopupView, icon: "M14.25 10a1.5 1.5 0 0 1-1.5 1.5H5l-3.25 2.75V3.25a1.5 1.5 0 0 1 1.5-1.5h9.5a1.5 1.5 0 0 1 1.5 1.5z" },
+    { path: "tooltip", el: TooltipView, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M8 7.5V11M8 5h.01" },
+    { path: "dropdown", el: DropdownView, icon: "M3.75 1.75h8.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2zM5.25 7 8 9.75 10.75 7" },
+    { path: "modal", el: ModalView, icon: "M3.75 2.25h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2zM1.75 5.75h12.5" },
+    { path: "modal-alert", label: "Alert", el: ModalAsAlertView, icon: "M7.13 2.5a1 1 0 0 1 1.74 0l5.6 9.75a1 1 0 0 1-.87 1.5H2.4a1 1 0 0 1-.87-1.5zM8 6.25v3M8 11.5h.01" },
+    { path: "notify", el: NotifyView, icon: "M4 6.5a4 4 0 0 1 8 0c0 3.5 1.75 4.75 1.75 4.75H2.25S4 10 4 6.5M6.75 13.75a1.4 1.4 0 0 0 2.5 0" },
+    { path: "sort", el: SortView, icon: "M2 11l3 3 3-3M5 14V2M14 5l-3-3-3 3M11 2v12" },
   ].sort((a, b) => a.path.localeCompare(b.path)),
 
-  { path: "controls", label: "Form & Controls", el: ControlsView },
-  { path: "control/text", el: TextControlView, isNested: true },
-  { path: "control/textArea", el: TextAreaControlView, isNested: true },
-  { path: "control/textRich", el: TextRichControlView, isNested: true },
-  { path: "control/password", el: PasswordControlView, isNested: true },
-  { path: "control/number", el: NumberControlView, isNested: true },
-  { path: "control/level", el: LevelControlView, isNested: true },
-  { path: "control/switch", el: SwitchControlView, isNested: true },
-  { path: "control/check", el: CheckControlView, isNested: true },
-  { path: "control/checkTree", el: CheckTreeControlView, isNested: true },
-  { path: "control/radio", el: RadioControlView, isNested: true },
-  { path: "control/select", el: SelectControlView, isNested: true },
-  { path: "control/selectMany", el: SelectManyControlView, isNested: true },
-  { path: "control/calendar", el: CalendarControlView, isNested: true },
-  { path: "control/date", el: DateControlView, isNested: true },
-  { path: "control/time", el: TimeControlView, isNested: true },
-  { path: "control/dateTime", el: DateTimeView, isNested: true },
+  { path: "controls", label: "Form & Controls", el: ControlsView, icon: "M4.25 2.25h7.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.5v-9a1.5 1.5 0 0 1 1.5-1.5zM6 1.25h4v2.25H6zM5.5 7h5M5.5 10.25h3" },
+  { path: "control/text", el: TextControlView, isNested: true, icon: "M3 4.25v-1.5h10v1.5M8 2.75v10.5M6 13.25h4" },
+  { path: "control/textArea", el: TextAreaControlView, isNested: true, icon: "M2 3.5h12M2 6.5h9M2 9.5h12M2 12.5h7" },
+  { path: "control/textRich", el: TextRichControlView, isNested: true, icon: "M4 11 8 2.5l4 8.5M5.4 8h5.2M2.5 14h11" },
+  { path: "control/password", el: PasswordControlView, isNested: true, icon: "M4.25 7.25h7.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM5 7.25V5a3 3 0 0 1 6 0v2.25" },
+  { path: "control/number", el: NumberControlView, isNested: true, icon: "M2.5 5.75h11M2.5 10.25h11M6.5 2 5.5 14M10.5 2l-1 12" },
+  { path: "control/level", el: LevelControlView, isNested: true, icon: "M2 4.5h6M11 4.5h3M2 11.5h2M7 11.5h7M9.5 3v3M5.5 10v3" },
+  { path: "control/switch", el: SwitchControlView, isNested: true, icon: "M5 3.75h6a4.25 4.25 0 0 1 0 8.5H5a4.25 4.25 0 0 1 0-8.5zM9 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
+  { path: "control/check", el: CheckControlView, isNested: true, icon: "M3.75 1.75h8.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2zM5 8.25l2 2 4-4.25" },
+  { path: "control/checkTree", el: CheckTreeControlView, isNested: true, icon: "M2.75 1.5h3a1.25 1.25 0 0 1 1.25 1.25v3a1.25 1.25 0 0 1-1.25 1.25h-3a1.25 1.25 0 0 1-1.25-1.25v-3a1.25 1.25 0 0 1 1.25-1.25zM2.9 4.35l1.1 1.1 1.8-2.1M10.25 9h3a1.25 1.25 0 0 1 1.25 1.25v3a1.25 1.25 0 0 1-1.25 1.25h-3a1.25 1.25 0 0 1-1.25-1.25v-3a1.25 1.25 0 0 1 1.25-1.25zM10.4 11.85l1.1 1.1 1.8-2.1M4.25 7.75v4h3.5" },
+  { path: "control/radio", el: RadioControlView, isNested: true, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M7 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0" },
+  { path: "control/select", el: SelectControlView, isNested: true, icon: "M1.75 4l1.5 1.5 2.5-2.5M8.5 4.5h5.75M8.5 11h5.75" },
+  { path: "control/selectMany", el: SelectManyControlView, isNested: true, icon: "M1.75 4l1.5 1.5 2.5-2.5M1.75 10.5l1.5 1.5 2.5-2.5M8.5 4.5h5.75M8.5 11h5.75" },
+  { path: "control/calendar", el: CalendarControlView, isNested: true, icon: "M3.75 2.75h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2zM5 1v3.25M11 1v3.25M1.75 6.75h12.5M5 9.5h.01M8 9.5h.01M11 9.5h.01M5 12h.01M8 12h.01" },
+  { path: "control/date", el: DateControlView, isNested: true, icon: "M3.75 2.75h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2zM5 1v3.25M11 1v3.25M1.75 6.75h12.5" },
+  { path: "control/time", el: TimeControlView, isNested: true, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M8 4.5V8l2.5 1.5" },
+  { path: "control/dateTime", el: DateTimeView, isNested: true, icon: "M14.25 6.5V4.75a2 2 0 0 0-2-2h-8.5a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2H6.5M5 1v3.25M11 1v3.25M1.75 6.75H6M7.75 11.25a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M11.25 9.75v1.5l1 .75" },
 
-  { path: "files/excel", label: "Export to Excel", el: ExportToExcelView },
-  { path: "files/image", label: "Image convert", el: ImageConvertView },
-  { path: "files/select", label: "Select files", el: SelectFilesView },
+  { path: "files/excel", label: "Export to Excel", el: ExportToExcelView, icon: "M9.5 1.75H4.25a1.5 1.5 0 0 0-1.5 1.5v9.5a1.5 1.5 0 0 0 1.5 1.5h7.5a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.75V5.5h3.75M5.5 8.5h5M5.5 11.25h5M8 7v6" },
+  { path: "files/image", label: "Image convert", el: ImageConvertView, icon: "M3.75 1.75h8.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2zM4.75 6a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0M14.25 10.25 11 7l-7.25 7.25" },
+  { path: "files/select", label: "Select files", el: SelectFilesView, icon: "M14.25 10v2.25a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2V10M11 5 8 2 5 5M8 2v8.25" },
 
-  { path: "faq", label: "FAQ", el: FAQView },
+  { path: "faq", label: "FAQ", el: FAQView, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M6.25 6.25a1.75 1.75 0 1 1 2.6 1.55c-.5.3-.85.65-.85 1.2v.25M8 11.5h.01" },
 ];
 
 routes.forEach((v) => (v.url = baseURL + v.path));
@@ -168,6 +171,9 @@ export default function AppContainer() {
                     [isActive ? styles.activeLink : "", r.isNested ? styles.nested : ""].join(" ")
                   }
                 >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d={r.icon} />
+                  </svg>
                   {WUPHelpers.stringPrettify(r.label || last(r.path.split("/")))}
                 </NavLink>
               </li>
