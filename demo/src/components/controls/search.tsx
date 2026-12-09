@@ -86,6 +86,13 @@ export default function SearchControlView() {
       details={{
         tag: "wup-search",
         linkDemo: "demo/src/components/controls/search.tsx",
+        customJSEvents: `// $change is fired when user finished typing (option debounceMs) or pressed Enter
+el.$onChange = () => {
+  el.$options.items = el.$value
+    ? api.search(el.$value).then((arr) => arr.map((v) => ({ text: v.name, value: v })))
+    : null; // null to reset results
+};
+el.$onItemClick = (e) => console.warn("$itemClick", e.detail.item.value);`,
         cssVarAlt: new Map([["--ctrl-icon-img", "Used several times for btn-clear, error-list etc."]]),
       }}
     >

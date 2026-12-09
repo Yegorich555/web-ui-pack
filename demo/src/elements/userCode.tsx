@@ -34,6 +34,9 @@ export interface UserCodeProps {
   tag?: `wup-${string}`;
   customHTML?: string[];
   customJS?: string;
+  /** Event handlers of element in JS code instead of default `el.$onChange = ...` */
+  // eslint-disable-next-line react/no-unused-prop-types
+  customJSEvents?: string;
   linkDemo: string;
   /** Set of alternative values for css-vars. Possible whe css-var used several times and need to skip the real-value */
   // eslint-disable-next-line react/no-unused-prop-types
@@ -341,11 +344,14 @@ function groupByClass(
     .map((c) => ({ from: c, keys: groups.get(c)! }));
 }
 
-function RenderJSCode({ el }: { el: WUPBaseElement }): React.JSX.Element {
+function RenderJSCode({ el, events }: { el: WUPBaseElement; events?: string }): React.JSX.Element {
   const ctr = el.constructor as typeof WUPBaseElement;
   const cls = getClassName(ctr);
   const tag = el.tagName.toLowerCase();
-  const keys = Object.keys(ctr.$defaults).filter((k) => k !== "validationRules"); // rules are impossible to override via $options
+  const keys = Object.keys(ctr.$defaults).filter(
+    // rules are impossible to override via $options; options assigned in event handlers are skipped
+    (k) => k !== "validationRules" && !events?.includes(`el.$options.${k} =`)
+  );
   const defKey = keys.findLast((k) => typeof ctr.$defaults[k] === "boolean");
   const opts: Record<string, any> = { ...el.$options };
   if (opts.validations) {
@@ -422,7 +428,7 @@ ${renderOptions(shownKeys, shownKeys.length < keys.length)}${
     initValue === undefined ? "" : `\nel.$initValue = ${stringifyValue(initValue, "")};`
   }${
     el instanceof WUPBaseControl
-      ? `\nel.$onChange = (e) => console.warn("$change", { reason: e.detail.reason, value: el.$value });
+      ? `\n${events ?? `el.$onChange = (e) => console.warn("$change", { reason: e.detail.reason, value: el.$value });`}
 
 form.$onChange = (e) => console.warn("form $change", { control: e.target, model: form.$model });
 form.$onSubmit = (e) => console.warn("$submit", e.detail.model);`
@@ -524,7 +530,7 @@ function UserCode(props: React.PropsWithChildren<UserCodeProps>) {
     <Code code={props.customJS} />
   ) : (
     <>
-      <RenderJSCode el={el} />
+      <RenderJSCode el={el} events={props.customJSEvents} />
       <div style={{ padding: "1em", fontSize: "smaller" }}>
         See common example{" "}
         <a href={linkGit("CODESTYLE.md")} target="_blank" rel="noreferrer" className={styles.defLink}>
