@@ -306,27 +306,38 @@ function groupByClass(
   ctr: typeof WUPBaseElement,
   keys: string[]
 ): Array<{ from: typeof WUPBaseElement; keys: string[] }> {
-  const all = new Set(Object.keys(ctr.$defaults));
-  const chain: unknown[] = [];
-  for (let p = Object.getPrototypeOf(ctr); p !== HTMLElement; p = Object.getPrototypeOf(p)) {
-    chain.push(p);
-  }
-  // parents are not only prototypes: $defaults can be inherited from several classes (WUPDateControl from WUPCalendarControl)
-  const parents = Object.values(allClasses)
-    .filter((c): c is typeof WUPBaseElement => typeof c === "function" && "$defaults" in c && c !== ctr)
-    .map((c) => ({ c, keys: Object.keys(c.$defaults) }))
-    // prototype can exclude some options (WUPTextAreaControl excludes `mask` etc.)
-    .filter((p) => chain.includes(p.c) || (p.keys.length < all.size && p.keys.every((k) => all.has(k))))
-    // the most base first; prototype is preferred for the same keys
-    .sort((a, b) => a.keys.length - b.keys.length || +!chain.includes(a.c) - +!chain.includes(b.c));
+  /** Count of parents: inheritDefaults() links $defaults to the (first) parent ones via prototype */
+  const depth = (c: typeof WUPBaseElement): number => {
+    let n = 0;
+    for (let p = Object.getPrototypeOf(c.$defaults); p; p = Object.getPrototypeOf(p)) ++n;
+    return n;
+  };
+  const parents = new Set<object>();
+  for (let p = ctr.$defaults; p; p = Object.getPrototypeOf(p)) parents.add(p);
+  const classes = [ctr, ...Object.values(allClasses)]
+    .filter(
+      (c, i, arr): c is typeof WUPBaseElement =>
+        typeof c === "function" && Object.hasOwn(c, "$defaults") && arr.indexOf(c) === i
+    )
+    .map((c) => ({
+      c,
+      // inheritDefaults() defines inherited options as getters, so options with values are introduced by the class itself
+      keys: Object.keys(c.$defaults).filter((k) => "value" in Object.getOwnPropertyDescriptor(c.$defaults, k)!),
+    }));
+  const chain = classes.filter((p) => parents.has(p.c.$defaults));
+  // $defaults can be inherited from several classes (WUPDateControl from WUPCalendarControl): the rest of options come from others
+  const rest = Object.keys(ctr.$defaults).filter((k) => !chain.some((p) => p.keys.includes(k)));
+  const count = (p: (typeof classes)[0]): number => p.keys.filter((k) => rest.includes(k)).length;
+  const others = classes.filter((p) => !parents.has(p.c.$defaults) && count(p)).sort((a, b) => count(b) - count(a));
 
   const groups = new Map<typeof WUPBaseElement, string[]>();
   keys.forEach((k) => {
-    const from = parents.find((p) => p.keys.includes(k))?.c ?? ctr;
+    const from = [...chain, ...others].find((p) => p.keys.includes(k))?.c ?? ctr;
     groups.set(from, [...(groups.get(from) ?? []), k]);
   });
-  return [ctr, ...parents.map((p) => p.c).reverse()]
-    .filter((c) => groups.has(c))
+  const isOther = (c: typeof WUPBaseElement): boolean => others.some((p) => p.c === c);
+  return [...groups.keys()]
+    .sort((a, b) => +(b === ctr) - +(a === ctr) || depth(b) - depth(a) || +isOther(a) - +isOther(b))
     .map((c) => ({ from: c, keys: groups.get(c)! }));
 }
 
