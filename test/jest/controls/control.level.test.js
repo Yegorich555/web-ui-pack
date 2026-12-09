@@ -699,7 +699,7 @@ describe("control.level", () => {
       expect(el.$refThumbs.length).toBe(2);
       expect(getThumbs()).toStrictEqual(["20%", "80%"]);
       expect(getInputs("aria-valuetext")).toStrictEqual(["20 – 80"]);
-      expect(getInputs("aria-valuenow")).toStrictEqual([null]);
+      expect(getInputs("aria-valuenow")).toStrictEqual(["20"]); // required for meter: the first value
 
       // slider: input is rendered again & error is re-checked
       el.$options.type = "slider";
@@ -798,10 +798,14 @@ describe("control.level", () => {
       expect(el.$value).toBe(12);
       el.$refInput.focus();
       await h.wait(1);
+      // off-grid value goes to the nearest grid value in direction (like browser stepUp/stepDown)
       expect(pressKey("ArrowUp")).toBe(true);
-      expect(el.$value).toBe(17);
+      expect(el.$value).toBe(15);
+      el.$value = 12;
+      expect(pressKey("ArrowDown")).toBe(true);
+      expect(el.$value).toBe(10);
       expect(pressKey("ArrowUp", { shiftKey: true })).toBe(true);
-      expect(el.$value).toBe(67);
+      expect(el.$value).toBe(60);
 
       // decimals
       el.$options.step = 0.1;
