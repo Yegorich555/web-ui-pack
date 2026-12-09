@@ -1,0 +1,1383 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`control.search $ariaDetails 1`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+      <span
+        class="wup-hidden"
+      >
+        Some details for screen-readers
+      </span>
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search $ariaDetails 2`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search $ariaSpeak 1`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="my-test-id txt2 my-test-id2"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <section
+    aria-atomic="true"
+    aria-live="off"
+    class="wup-hidden"
+    id="txt2"
+  >
+    Hello
+  </section>
+</wup-search>
+`;
+
+exports[`control.search $ariaSpeak 2`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="my-test-id my-test-id2"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search $show/$hide error 1`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search $show/$hide error 2`] = `
+<wup-search
+  invalid=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt2"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt2"
+    role="alert"
+  >
+    <span
+      class="wup-hidden"
+    />
+    <span>
+      Some custom message here
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search $show/$hide error 3`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt2"
+    open=""
+    role="alert"
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    />
+    <span>
+      Some custom message here
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search common tests render + styles 1`] = `<wup-search />`;
+
+exports[`control.search common tests render + styles 2`] = `
+<style>
+  :root {
+  --base-focus: #00778d;
+  --base-btn-bg: #007e95;
+  --base-btn-text: #fff;
+  --base-btn-focus: #005766;
+  --base-btn2-bg: #6c757d;
+  --base-btn2-text: #fff;
+  --base-btn3-bg: none;
+  --base-btn3-text: inherit;
+  --base-sep: #e4e4e4;
+  --base-margin: 20px;
+  --border-radius: 6px;
+  --anim-t: 200ms;
+  --anim: var(--anim-t) cubic-bezier(0, 0, 0.2, 1) 0ms;
+  --icon-hover-r: 30px;
+  --icon-hover-bg: #0001;
+  --icon-focus-bg: #0000001a;
+  --icon-size: 14px;
+  --menu-hover-text: inherit;
+  --menu-hover-bg: #f1f1f1;
+  --wup-icon-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='M674.515 93.949a45.925 45.925 0 0 0-65.022 0L384.001 318.981 158.509 93.487a45.928 45.928 0 0 0-65.022 0c-17.984 17.984-17.984 47.034 0 65.018l225.492 225.494L93.487 609.491c-17.984 17.984-17.984 47.034 0 65.018s47.034 17.984 65.018 0l225.492-225.492 225.492 225.492c17.984 17.984 47.034 17.984 65.018 0s17.984-47.034 0-65.018L449.015 383.999l225.492-225.494c17.521-17.521 17.521-47.034 0-64.559z'/%3E%3C/svg%3E");
+  --wup-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='M37.691 450.599 224.76 635.864c21.528 21.32 56.11 21.425 77.478 0l428.035-426.23c21.47-21.38 21.425-56.11 0-77.478s-56.11-21.425-77.478 0L263.5 519.647 115.168 373.12c-21.555-21.293-56.108-21.425-77.478 0s-21.425 56.108 0 77.478z'/%3E%3C/svg%3E");
+  --wup-icon-dot: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='20'/%3E%3C/svg%3E");
+  --wup-icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='m509.8 16.068-329.14 329.14c-21.449 21.449-21.449 56.174 0 77.567l329.14 329.14c21.449 21.449 56.174 21.449 77.567 0s21.449-56.174 0-77.567l-290.36-290.36 290.36-290.36c21.449-21.449 21.449-56.173 0-77.567-21.449-21.394-56.173-21.449-77.567 0z'/%3E%3C/svg%3E");
+  --wup-icon-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='M384 122.182C209.455 122.182 60.392 230.749 0 384c60.392 153.251 209.455 261.818 384 261.818S707.608 537.251 768 384c-60.392-153.251-209.455-261.818-384-261.818zm0 436.363c-96.35 0-174.545-78.197-174.545-174.545S287.651 209.455 384 209.455 558.545 287.651 558.545 384 480.348 558.545 384 558.545zm0-279.272c-57.95 0-104.727 46.778-104.727 104.727S326.051 488.727 384 488.727 488.727 441.949 488.727 384 441.949 279.273 384 279.273z'/%3E%3C/svg%3E");
+  --wup-icon-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='M384 209.375c96.393 0 174.625 78.232 174.625 174.625 0 22.701-4.54 44.005-12.573 63.913l101.981 101.981C700.77 505.889 742.331 448.961 767.826 384c-60.42-153.321-209.55-261.938-384.174-261.938-48.895 0-95.695 8.731-139.001 24.448l75.438 75.438c19.907-8.032 41.212-12.573 63.913-12.573zM34.75 114.03l95.695 95.695C72.469 254.778 27.067 314.85-.174 384.001 60.246 537.322 209.376 645.938 384 645.938c54.133 0 105.823-10.477 152.971-29.337l14.668 14.668 102.33 101.981 44.355-44.355L79.105 69.676 34.75 114.031zm193.135 193.135 54.133 54.133c-1.746 7.334-2.794 15.018-2.794 22.701 0 57.976 46.799 104.775 104.775 104.775 7.684 0 15.367-1.048 22.701-2.794l54.134 54.134c-23.4 11.525-49.244 18.51-76.835 18.51-96.393 0-174.625-78.232-174.625-174.625 0-27.591 6.985-53.435 18.51-76.835zm150.527-27.242 110.014 110.014.698-5.588c0-57.976-46.799-104.775-104.775-104.775l-5.937.349z'/%3E%3C/svg%3E");
+  --wup-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='m16.078 258.214 329.139 329.139c21.449 21.449 56.174 21.449 77.567 0l329.139-329.139c21.449-21.449 21.449-56.174 0-77.567s-56.174-21.449-77.567 0L384 471.003 93.644 180.647c-21.449-21.449-56.173-21.449-77.567 0s-21.449 56.173 0 77.567z'/%3E%3C/svg%3E");
+  --wup-icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='768' height='768'%3E%3Cpath d='M652.801 76.8c42.24 0 76.8 34.56 76.8 76.8v537.601c0 42.24-34.56 76.8-76.8 76.8H115.2c-42.624 0-76.8-34.56-76.8-76.8l.384-537.601c0-42.24 33.792-76.8 76.416-76.8h38.4V0h76.8v76.8h307.2V0h76.8v76.8h38.4zM192 345.6h76.8v76.8H192v-76.8zm230.4 0v76.8h-76.8v-76.8h76.8zm153.601 0h-76.8v76.8h76.8v-76.8zM115.2 691.2h537.601V268.8H115.2v422.4z'/%3E%3C/svg%3E");
+  --wup-icon-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.25' stroke-width='1.5'/%3E%3Cpath d='M7.5 3.5v5h4'/%3E%3C/svg%3E");
+  --wup-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.75'%3E%3Crect x='.875' y='4.875' width='8.25' height='8.25' rx='2.625'/%3E%3Cpath d='M4.875 3A2.125 2.125 0 0 1 7 .875h3.5A2.625 2.625 0 0 1 13.125 3.5V7A2.125 2.125 0 0 1 11 9.125'/%3E%3C/svg%3E");
+}
+[wupdark] {
+  --base-btn-focus: #bdbdbd;
+  --base-sep: #141414;
+  --icon: #fff;
+  --icon-hover-bg: #fff1;
+  --icon-focus-bg: #fff2;
+  --scroll: #fff2;
+  --scroll-hover: #fff3;
+  --menu-hover-text: inherit;
+  --menu-hover-bg: #222a36;
+}
+
+  .wup-hidden,
+[wup-hidden] {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  min-width: initial;
+  padding: 0;
+}
+[wup-icon] {
+  display: inline-block;
+  cursor: pointer;
+  box-shadow: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  width: var(--icon-hover-r, 2em);
+  height: var(--icon-hover-r, 2em);
+  background: none;
+  outline: none;
+  border-radius: 50%;
+}
+[wup-icon]:after {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  background: var(--icon, #000);
+  -webkit-mask-size: var(--icon-size, 1em);
+          mask-size: var(--icon-size, 1em);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-image: var(--icon-img);
+          mask-image: var(--icon-img);
+}
+[wup-icon]:focus {
+  box-shadow: inset 0 0 0 99999px var(--icon-focus-bg);
+}
+[wup-icon]:focus:after {
+  background: var(--icon-hover, var(--icon, #000));
+}
+@media (hover: hover) and (pointer: fine) {
+  [wup-icon]:hover {
+    box-shadow: inset 0 0 0 99999px var(--icon-hover-bg);
+  }
+  [wup-icon]:hover:after {
+    background: var(--icon-hover, var(--icon, #000));
+  }
+  [wup-icon]:focus:hover {
+    opacity: 0.9;
+  }
+}
+  
+
+  :root {
+  --ctrl-padding: 1.5em 1em 0.5em 1em;
+  --ctrl-focus: var(--base-focus);
+  --ctrl-focus-label: var(--ctrl-focus);
+  --ctrl-selected: #00a0b8;
+  --ctrl-label: #5e5e5e;
+  --ctrl-icon: var(--ctrl-label);
+  --ctrl-icon-size: 1em;
+  --ctrl-text: inherit;
+  --ctrl-bg: #fff;
+  --ctrl-border: #e6e6e6;
+  --ctrl-border-radius: var(--border-radius);
+  --ctrl-err: #ad0000;
+  --ctrl-err-bg: #fff4fa;
+  --ctrl-err-valid: green;
+  --ctrl-invalid-border: red;
+}
+[wupdark] {
+  --ctrl-bg: none;
+  --ctrl-border: #104652;
+  --ctrl-label: #a6a6a6;
+  --ctrl-icon: var(--ctrl-label);
+  --ctrl-focus-label: #40c2d8;
+  --ctrl-selected: #40c2d8;
+  --ctrl-err: #ff6666;
+  --ctrl-err-bg: #000;
+  --ctrl-err-valid: #54d754;
+}
+  :root {
+  --ctrl-autofill: #00869e;
+  --ctrl-clear: red;
+  --ctrl-clear-hover: rgba(255, 0, 0, 0.1);
+  --ctrl-label-active-pos: translateY(calc(-100% - 0.2em)) scale(0.9);
+}
+[wupdark] {
+  --ctrl-clear-hover: rgba(255, 0, 0, 0.2);
+  --ctrl-autofill: #89bc55;
+  --ctrl-autofill-caret: #fff;
+}
+  :root {
+  --wup-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='5'/%3E%3Cpath stroke-linecap='round' d='m9.5 9.5 3.5 3.5'/%3E%3C/svg%3E");
+}
+  
+WUP-SEARCH {
+  --ctrl-focus-border: var(--ctrl-focus);
+  contain: style;
+  display: block;
+  flex: 1;
+  margin: var(--base-margin) 0;
+  box-shadow: 0 0 0 1px var(--ctrl-border);
+  border-radius: var(--ctrl-border-radius);
+  color: var(--ctrl-text);
+  background: var(--ctrl-bg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+WUP-SEARCH strong,
+WUP-SEARCH legend {
+  color: var(--ctrl-label);
+  pointer-events: none;
+}
+WUP-SEARCH[invalid], WUP-SEARCH[invalid] &gt; [menu] {
+  --ctrl-focus-border: var(--ctrl-invalid-border);
+  box-shadow: 0 0 3px 0 var(--ctrl-focus-border);
+}
+WUP-SEARCH:focus-within, WUP-SEARCH:focus-within &gt; [menu] {
+  box-shadow: 0 0 2px 1px var(--ctrl-focus-border);
+}
+WUP-SEARCH:focus-within strong,
+WUP-SEARCH:focus-within legend {
+  color: var(--ctrl-focus-label);
+  pointer-events: initial;
+}
+[disabled] WUP-SEARCH, WUP-SEARCH[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  -webkit-user-select: none;
+          user-select: none;
+}
+WUP-SEARCH[busy] {
+  opacity: 0.8;
+  cursor: inherit;
+  -webkit-user-select: none;
+          user-select: none;
+}
+[disabled] WUP-SEARCH &gt; label, WUP-SEARCH[disabled] &gt; label, WUP-SEARCH[busy] &gt; label {
+  pointer-events: none;
+}
+WUP-SEARCH label {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  font: inherit;
+  cursor: inherit;
+  padding: var(--ctrl-padding);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+WUP-SEARCH input,
+WUP-SEARCH textarea {
+  padding: 0;
+  margin: 0;
+  cursor: inherit;
+}
+WUP-SEARCH [contenteditable] {
+  margin: var(--ctrl-padding);
+  margin-left: 0;
+  margin-right: 0;
+  cursor: inherit;
+}
+WUP-SEARCH strong {
+  cursor: inherit;
+}
+WUP-SEARCH strong:empty {
+  display: none;
+}
+WUP-SEARCH [aria-required=true] + strong:after,
+WUP-SEARCH fieldset[aria-required=true] &gt; legend:after {
+  content: "*";
+  font-size: larger;
+  font-weight: bolder;
+  line-height: 0;
+}
+WUP-SEARCH [error] {
+  cursor: pointer;
+  font-size: small;
+  color: var(--ctrl-err);
+  background: var(--ctrl-err-bg);
+  overflow: auto;
+  overflow: overlay;
+}
+WUP-SEARCH [error] ul {
+  margin: 0;
+  padding: 2px 4px 2px;
+}
+WUP-SEARCH [error] li {
+  display: flex;
+  align-items: center;
+  margin-left: -5px;
+}
+WUP-SEARCH [error] li:before {
+  content: "";
+  --ctrl-icon-img: var(--wup-icon-dot);
+  --ctrl-icon: var(--ctrl-err);
+  display: inline-block;
+  width: var(--ctrl-icon-size);
+  min-height: var(--ctrl-icon-size);
+  box-sizing: content-box;
+  margin: 0;
+  padding: 5px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  border: none;
+  box-shadow: none;
+  background: var(--ctrl-icon);
+  -webkit-mask-size: var(--ctrl-icon-size);
+          mask-size: var(--ctrl-icon-size);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-image: var(--ctrl-icon-img);
+          mask-image: var(--ctrl-icon-img);
+}
+WUP-SEARCH [error] li[valid] {
+  color: var(--ctrl-err-valid);
+}
+WUP-SEARCH [error] li[valid]:before {
+  content: "";
+  --ctrl-icon-img: var(--wup-icon-check);
+  --ctrl-icon: var(--ctrl-err-valid);
+}
+WUP-SEARCH:focus-within [error] {
+  max-height: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  WUP-SEARCH:hover strong, WUP-SEARCH[hovered] strong {
+    color: var(--ctrl-focus-label);
+  }
+  WUP-SEARCH:hover, WUP-SEARCH:hover &gt; [menu], WUP-SEARCH[hovered], WUP-SEARCH[hovered] &gt; [menu] {
+    box-shadow: 0 0 2px 1px var(--ctrl-focus-border);
+  }
+}
+@media not all and (prefers-reduced-motion) {
+  WUP-SEARCH {
+    transition: box-shadow var(--anim);
+  }
+}
+WUP-SEARCH {
+  cursor: text;
+  text-align: start;
+}
+WUP-SEARCH label &gt; span {
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+}
+WUP-SEARCH input,
+WUP-SEARCH textarea,
+WUP-SEARCH [maskholder],
+WUP-SEARCH [prefix],
+WUP-SEARCH [postfix] {
+  padding: var(--ctrl-padding);
+  padding-left: 0;
+  padding-right: 0;
+  font: inherit;
+  text-align: inherit;
+  color: inherit;
+  margin: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+WUP-SEARCH input,
+WUP-SEARCH textarea,
+WUP-SEARCH [contenteditable],
+WUP-SEARCH [maskholder],
+WUP-SEARCH [postfix] {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: none;
+  outline: none;
+}
+WUP-SEARCH [prefix],
+WUP-SEARCH [postfix] {
+  color: inherit;
+  flex-shrink: 0;
+}
+WUP-SEARCH [maskholder],
+WUP-SEARCH [prefix],
+WUP-SEARCH [postfix] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  text-overflow: initial;
+  white-space: pre;
+}
+WUP-SEARCH [postfix] {
+  position: absolute;
+}
+WUP-SEARCH [maskholder] {
+  position: absolute;
+  opacity: 0.65;
+}
+WUP-SEARCH [maskholder] &gt; i,
+WUP-SEARCH [postfix] &gt; i {
+  visibility: hidden;
+  font: inherit;
+  white-space: pre;
+}
+WUP-SEARCH input:-webkit-autofill, WUP-SEARCH textarea:-webkit-autofill, WUP-SEARCH [contenteditable]:-webkit-autofill {
+  font: inherit;
+  background-clip: text;
+  -webkit-text-fill-color: var(--ctrl-autofill);
+  caret-color: var(--ctrl-autofill-caret, auto);
+}
+WUP-SEARCH input:autofill,
+WUP-SEARCH textarea:autofill,
+WUP-SEARCH [contenteditable]:autofill {
+  font: inherit;
+  background-clip: text;
+  -webkit-text-fill-color: var(--ctrl-autofill);
+  caret-color: var(--ctrl-autofill-caret, auto);
+}
+WUP-SEARCH strong {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  transform-origin: top left;
+  transform: translateY(-50%);
+  font-weight: normal;
+  text-decoration: none;
+  -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
+}
+@media not all and (prefers-reduced-motion) {
+  WUP-SEARCH strong {
+    transition: top var(--anim), transform var(--anim), color var(--anim);
+  }
+}
+WUP-SEARCH input:not(:focus)::placeholder,
+WUP-SEARCH textarea:not(:focus)::placeholder {
+  color: transparent;
+}
+WUP-SEARCH:focus-within strong,
+WUP-SEARCH input:not(:placeholder-shown) + strong,
+WUP-SEARCH textarea:not(:placeholder-shown) + strong,
+WUP-SEARCH [contenteditable]:not(:empty) + strong,
+WUP-SEARCH legend {
+  transform: var(--ctrl-label-active-pos);
+}
+WUP-SEARCH input:-webkit-autofill + strong, WUP-SEARCH textarea:-webkit-autofill + strong, WUP-SEARCH [contenteditable]:-webkit-autofill + strong {
+  transform: var(--ctrl-label-active-pos);
+}
+WUP-SEARCH input:autofill + strong,
+WUP-SEARCH textarea:autofill + strong,
+WUP-SEARCH [contenteditable]:autofill + strong {
+  transform: var(--ctrl-label-active-pos);
+}
+WUP-SEARCH:focus-within [maskholder], WUP-SEARCH:focus-within [prefix], WUP-SEARCH:focus-within [postfix],
+WUP-SEARCH input:not(:placeholder-shown) ~ [prefix],
+WUP-SEARCH input:not(:placeholder-shown) ~ [postfix],
+WUP-SEARCH textarea:not(:placeholder-shown) ~ [prefix],
+WUP-SEARCH textarea:not(:placeholder-shown) ~ [postfix] {
+  display: inline-block;
+  opacity: 1;
+}
+WUP-SEARCH label:after,
+WUP-SEARCH label:before {
+  display: inline-block;
+  width: var(--ctrl-icon-size);
+  min-height: var(--ctrl-icon-size);
+  box-sizing: content-box;
+  margin: 0;
+  padding: 5px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  border: none;
+  box-shadow: none;
+  background: var(--ctrl-icon);
+  -webkit-mask-size: var(--ctrl-icon-size);
+          mask-size: var(--ctrl-icon-size);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-image: var(--ctrl-icon-img);
+          mask-image: var(--ctrl-icon-img);
+  cursor: pointer;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+WUP-SEARCH label:after {
+  margin-right: calc(var(--ctrl-icon-size) / -2);
+}
+WUP-SEARCH label:before {
+  margin-left: calc(var(--ctrl-icon-size) / -2);
+}
+WUP-SEARCH label &gt; button {
+  z-index: 1;
+  contain: strict;
+  font-size: inherit;
+  flex: 0 0 auto;
+  align-self: center;
+}
+WUP-SEARCH button[clear] {
+  --icon-size: var(--ctrl-icon-size);
+  --icon-hover-r: 24px;
+  --icon-img: var(--wup-icon-cross);
+  --icon: var(--ctrl-label);
+  --icon-hover: var(--ctrl-clear);
+  --icon-hover-bg: var(--ctrl-clear-hover);
+  display: none;
+  opacity: 0;
+  margin-right: -0.5em;
+}
+WUP-SEARCH button[clear=back] {
+  --icon-img: var(--wup-icon-back);
+}
+WUP-SEARCH button[copy] {
+  --icon-size: var(--ctrl-icon-size);
+  --icon-hover-r: 24px;
+  --icon-img: var(--wup-icon-copy);
+  --icon: var(--ctrl-label);
+  --icon-hover: var(--ctrl-focus-label);
+  display: none;
+  opacity: 0;
+}
+WUP-SEARCH button[copy=done] {
+  --icon-img: var(--wup-icon-check);
+}
+WUP-SEARCH:focus-within button[clear], WUP-SEARCH:focus-within button[copy] {
+  display: inline-block;
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  WUP-SEARCH:hover button[clear], WUP-SEARCH:hover button[copy] {
+    display: inline-block;
+    opacity: 1;
+  }
+}
+WUP-SEARCH[disabled] button[clear], WUP-SEARCH[readonly] button[clear], WUP-SEARCH[disabled] button[copy] {
+  display: none;
+  pointer-events: none;
+}
+WUP-SEARCH label:has(:placeholder-shown, [contenteditable]:empty) &gt; button[copy] {
+  display: none;
+}
+WUP-SEARCH {
+  cursor: pointer;
+}
+WUP-SEARCH input {
+  cursor: text;
+}
+WUP-SEARCH input:placeholder-shown, WUP-SEARCH input:read-only {
+  cursor: pointer;
+}
+WUP-SEARCH label:after {
+  content: "";
+  -webkit-mask-image: var(--ctrl-icon-img);
+          mask-image: var(--ctrl-icon-img);
+}
+@media not all and (prefers-reduced-motion) {
+  WUP-SEARCH label:after {
+    transition: transform var(--anim);
+  }
+}
+WUP-SEARCH button[clear] {
+  margin: 0;
+}
+WUP-SEARCH &gt; [menu] {
+  padding: 0;
+  max-height: 300px;
+  z-index: 8010;
+}
+WUP-SEARCH {
+  --ctrl-icon-img: var(--wup-icon-search);
+}
+WUP-SEARCH[w-reverse] label:before {
+  content: "";
+  -webkit-mask-image: var(--ctrl-icon-img);
+          mask-image: var(--ctrl-icon-img);
+}
+WUP-SEARCH[w-reverse] label:after {
+  content: none;
+}
+WUP-SEARCH[w-reverse] label &gt; button[clear] {
+  margin-right: -0.5em;
+}
+WUP-SEARCH[pending] label:before, WUP-SEARCH[pending] label:after {
+  content: none;
+}
+WUP-SEARCH label &gt; wup-spin {
+  --spin-size: var(--ctrl-icon-size);
+  --spin-item-size: calc(var(--spin-size) / 7);
+  --spin-2: transparent;
+  flex: none;
+  margin: 0 calc(5px - var(--ctrl-icon-size) / 2) 0 5px;
+}
+WUP-SEARCH[w-reverse] label &gt; wup-spin {
+  margin: 0 5px 0 calc(5px - var(--ctrl-icon-size) / 2);
+}
+WUP-SEARCH [menu] {
+  padding: 0;
+  overflow: hidden;
+}
+WUP-SEARCH [menu] ul {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+  cursor: pointer;
+  overflow: auto;
+  max-height: 300px;
+}
+WUP-SEARCH [menu] ul::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  cursor: pointer;
+}
+WUP-SEARCH [menu] ul::-webkit-scrollbar-corner {
+  background: none;
+  cursor: pointer;
+}
+WUP-SEARCH [menu] ul::-webkit-scrollbar-thumb {
+  border: 3px solid rgba(0, 0, 0, 0);
+  background-clip: padding-box;
+  background-color: var(--scroll, rgba(0, 0, 0, 0.2));
+  border-radius: 999px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+WUP-SEARCH [menu] ul::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-hover, rgba(0, 0, 0, 0.5));
+  cursor: pointer;
+}
+}
+WUP-SEARCH [menu] ul::-webkit-scrollbar-track-piece:vertical:start, WUP-SEARCH [menu] ul::-webkit-scrollbar-track-piece:vertical:end, WUP-SEARCH [menu] ul::-webkit-scrollbar-track-piece:horizontal:start, WUP-SEARCH [menu] ul::-webkit-scrollbar-track-piece:horizontal:end {
+  margin: 0;
+  cursor: pointer;
+}
+WUP-SEARCH [menu] li {
+  padding: 1em;
+}
+@media (hover: hover) and (pointer: fine) {
+  WUP-SEARCH [menu] li:hover {
+    color: var(--menu-hover-text);
+    background: var(--menu-hover-bg);
+  }
+}
+WUP-SEARCH [menu] li[aria-selected=true] {
+  color: var(--ctrl-selected);
+  display: flex;
+}
+WUP-SEARCH [menu] li[aria-selected=true]:after {
+  content: "";
+  --ctrl-icon-img: var(--wup-icon-check);
+  display: inline-block;
+  width: var(--ctrl-icon-size);
+  min-height: var(--ctrl-icon-size);
+  box-sizing: content-box;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  align-self: stretch;
+  border: none;
+  box-shadow: none;
+  background: var(--ctrl-icon);
+  -webkit-mask-size: var(--ctrl-icon-size);
+          mask-size: var(--ctrl-icon-size);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-image: var(--ctrl-icon-img);
+          mask-image: var(--ctrl-icon-img);
+  background: var(--ctrl-selected);
+  margin-left: auto;
+  padding-left: 0.5em;
+  -webkit-mask-position: right center;
+          mask-position: right center;
+}
+WUP-SEARCH [menu] li[focused], WUP-SEARCH [menu] li:focus {
+  outline: none;
+  box-shadow: inset 0 0 4px 0 var(--base-focus);
+}
+WUP-SEARCH [menu] li[aria-selected=true] {
+  color: inherit;
+  display: list-item;
+}
+WUP-SEARCH [menu] li[aria-selected=true]:after {
+  content: none;
+}
+</style>
+`;
+
+exports[`control.search common tests snapshot of $defaults 1`] = `
+{
+  "autoComplete": false,
+  "autoFocus": false,
+  "clearActions": 2,
+  "clearButton": true,
+  "copyButton": false,
+  "debounceMs": 500,
+  "disabled": false,
+  "enableInitOnChange": false,
+  "focusDebounceMs": 100,
+  "items": null,
+  "label": null,
+  "mask": "",
+  "maskholder": "",
+  "menuEscRollback": false,
+  "name": null,
+  "openCase": 106,
+  "popupMinWidthByTarget": true,
+  "popupOffsetFitElement": [
+    1,
+    1,
+  ],
+  "postfix": "",
+  "prefix": "",
+  "readOnly": false,
+  "readOnlyInput": false,
+  "reverse": false,
+  "selectOnFocus": false,
+  "storage": "local",
+  "storageKey": "",
+  "validateDebounceMs": 500,
+  "validationCase": 13,
+  "validationRules": {
+    "$alwaysInvalid": [Function],
+    "$alwaysValid": [Function],
+    "required": [Function],
+  },
+  "validationShowAll": false,
+  "validations": null,
+}
+`;
+
+exports[`control.search common tests snapshot of $defaults 2`] = `undefined`;
+
+exports[`control.search common tests snapshot of $defaults 3`] = `
+[
+  "disabled",
+  "readonly",
+  "w-autocomplete",
+  "w-autofocus",
+  "w-clearactions",
+  "w-clearbutton",
+  "w-copybutton",
+  "w-debouncems",
+  "w-disabled",
+  "w-enableinitonchange",
+  "w-focusdebouncems",
+  "w-initvalue",
+  "w-items",
+  "w-label",
+  "w-mask",
+  "w-maskholder",
+  "w-menuescrollback",
+  "w-name",
+  "w-opencase",
+  "w-popupminwidthbytarget",
+  "w-popupoffsetfitelement",
+  "w-postfix",
+  "w-prefix",
+  "w-readonly",
+  "w-readonlyinput",
+  "w-reverse",
+  "w-selectonfocus",
+  "w-storage",
+  "w-storagekey",
+  "w-validatedebouncems",
+  "w-validationcase",
+  "w-validationrules",
+  "w-validations",
+  "w-validationshowall",
+]
+`;
+
+exports[`control.search validations $options.validationShowAll 1`] = `
+<wup-search
+  invalid=""
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt2"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt2"
+    open=""
+    role="alert"
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    />
+    <span>
+      This field is required
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search validations $options.validationShowAll 2`] = `
+<wup-search
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search validations $options.validationShowAll 3`] = `
+<wup-search
+  invalid=""
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt5"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong>
+        First Name
+      </strong>
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt5"
+    open=""
+    role="alert"
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    >
+      Error for First Name:
+    </span>
+    <span>
+      This field is required
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search validations options.validationCase 1`] = `
+<wup-search>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong />
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+</wup-search>
+`;
+
+exports[`control.search validations options.validationCase 2`] = `
+<wup-search
+  invalid=""
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt3"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong>
+        First Input
+      </strong>
+    </span>
+    <button
+      aria-label="Restore"
+      clear="back"
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt3"
+    open=""
+    role="alert"
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    >
+      Error for First Input:
+    </span>
+    <span>
+      This field is required
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search validations options.validationCase 3`] = `
+<wup-search
+  invalid=""
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt4"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong>
+        First Input
+      </strong>
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt4"
+    open=""
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    >
+      Error for First Input:
+    </span>
+    <span>
+      custom err here
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search validations options.validationCase 4`] = `
+<wup-search
+  invalid=""
+  required=""
+>
+  <label
+    for="txt1"
+  >
+    <span>
+      <input
+        aria-autocomplete="list"
+        aria-describedby="txt5"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-required="true"
+        autocomplete="off"
+        enterkeyhint="search"
+        id="txt1"
+        placeholder=" "
+        role="combobox"
+        type="text"
+      />
+      <strong>
+        First Input
+      </strong>
+    </span>
+    <button
+      aria-label="Clear"
+      clear=""
+      tabindex="-1"
+      type="button"
+      w-tooltip=""
+      wup-icon=""
+    />
+  </label>
+  <wup-popup
+    aria-atomic="true"
+    aria-live="off"
+    error=""
+    id="txt5"
+    open=""
+    role="alert"
+    show=""
+    style="display: none;"
+  >
+    <span
+      class="wup-hidden"
+    >
+      Error for First Input:
+    </span>
+    <span>
+      This field is required
+    </span>
+  </wup-popup>
+</wup-search>
+`;
+
+exports[`control.search with form 1`] = `
+<wup-form
+  role="form"
+>
+  <wup-search>
+    <label
+      for="txt1"
+    >
+      <span>
+        <input
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          autocomplete="off"
+          enterkeyhint="search"
+          id="txt1"
+          placeholder=" "
+          role="combobox"
+          type="text"
+        />
+        <strong>
+          First Input
+        </strong>
+      </span>
+      <button
+        aria-label="Clear"
+        clear=""
+        tabindex="-1"
+        type="button"
+        w-tooltip=""
+        wup-icon=""
+      />
+    </label>
+  </wup-search>
+</wup-form>
+`;

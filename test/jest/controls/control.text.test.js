@@ -1,4 +1,5 @@
 import { WUPTextControl } from "web-ui-pack";
+import { SetValueReasons } from "web-ui-pack/controls/baseControl";
 import { initTestBaseControl } from "./baseControlTest";
 import testTextControl from "./control.textTest";
 import * as h from "../../testHelper";
@@ -231,6 +232,20 @@ describe("control.text", () => {
 
     // just for coverage
     expect(el.parse("")).toBe(undefined);
+  });
+
+  test("$value replaces text typed during debounce", async () => {
+    el.$options.debounceMs = 400;
+    el.$onChange = jest.fn();
+    await h.userTypeText(el.$refInput, "abc");
+    expect(el.$value).toBe(undefined); // waiting for debounce
+    el.$value = "new";
+    expect(el.$refInput.value).toBe("new");
+    await h.wait(500);
+    expect(el.$value).toBe("new"); // typed text isn't applied after debounce
+    expect(el.$refInput.value).toBe("new");
+    expect(el.$onChange).toBeCalledTimes(1);
+    expect(el.$onChange.mock.lastCall[0].detail).toStrictEqual({ reason: SetValueReasons.manual });
   });
 
   test("options.clearButton is changed", async () => {

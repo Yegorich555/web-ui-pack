@@ -596,7 +596,10 @@ export default class WUPTextControl<
   }
 
   protected override setValue(v: ValueType | undefined, reason: SetValueReasons, skipInput = false): boolean | null {
-    !skipInput && this.setInputValue(v as string, reason);
+    if (!skipInput) {
+      this.#inputTimer && clearTimeout(this.#inputTimer); // typed text is replaced: otherwise it's applied after debounce
+      this.setInputValue(v as string, reason);
+    }
     const isChanged = super.setValue(v, reason);
     this._isValid !== false && this.goHideError();
     return isChanged;

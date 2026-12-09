@@ -94,7 +94,7 @@ It's developed with [Typescript](https://www.typescriptlang.org/) and has huge b
         - [x] [SelectControl (combobox)](src/controls/select.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/select)
           - [x] Full customized menu
           - [x] [SelectManyControl](src/controls/selectMany.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/selectMany)
-        - [ ] SearchControl
+        - [x] [SearchControl](src/controls/search.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/search)
         - [x] [TimeControl](src/controls/time.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/time)
         - [x] [DateControl](src/controls/date.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/date)
           - [x] option `sync` to sync with TimeControl

@@ -7,12 +7,16 @@
 ### New Features
 
 - [LevelControl](src/controls/level.ts)
+- [SearchControl](src/controls/search.ts)
 
 ### Fixes & Improvements
 
 - **Global**. _Empty number attribute is parsed as `0` instead of default value (ex. `w-firstweekday=""` of [CalendarControl](src/controls/calendar.ts) & [DateControl](src/controls/date.ts))_
 - helper [onScroll](src/helpers/onScroll.ts). _Shift+wheel & horizontal scroll (touchpad) always scroll up: [NumberControl](src/controls/number.ts) increments value, [CalendarControl](src/controls/calendar.ts) & [TimeControl](src/controls/time.ts) scroll back_
 - [ModalElement](src/modalElement.ts). _XSS: html of confirm question is rendered (`$showConfirm({ question })` & attr `[w-confirm]`; scripts of `<img onerror>` are executed)_
+- [TextControl](src/controls/text.ts) & inherited. _Option **debounceMs**: text typed before clearing (Esc / button) or changing `$value` is applied after the delay & replaces the new value_
+
+---
 
 ## 1.3.0 (Nov 6, 2026)
 

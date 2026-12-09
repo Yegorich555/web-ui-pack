@@ -21,6 +21,7 @@ export { default as WUPTextRichControl } from "./controls/textRich/textRich";
 export { default as WUPPasswordControl } from "./controls/password";
 export { default as WUPSelectControl } from "./controls/select";
 export { default as WUPSelectManyControl } from "./controls/selectMany";
+export { default as WUPSearchControl } from "./controls/search";
 export { default as WUPSwitchControl } from "./controls/switch";
 export { default as WUPCheckControl } from "./controls/check";
 export { default as WUPCheckTreeControl } from "./controls/checkTree";

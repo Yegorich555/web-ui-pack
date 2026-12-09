@@ -1,0 +1,62 @@
+@import "../styles";
+
+:root {
+  --wup-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='5'/%3E%3Cpath stroke-linecap='round' d='m9.5 9.5 3.5 3.5'/%3E%3C/svg%3E");
+}
+
+:host {
+  --ctrl-icon-img: var(--wup-icon-search);
+
+  // option `reverse`: icon before input
+  &[w-reverse] label {
+    &:before {
+      content: "";
+      /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+      mask-image: var(--ctrl-icon-img);
+    }
+
+    &:after {
+      content: none;
+    }
+
+    > button[clear] {
+      margin-right: -0.5em;
+    }
+  }
+
+  // spinner instead of icon while results are pending
+  &[pending] label {
+    &:before,
+    &:after {
+      content: none;
+    }
+  }
+
+  // the same place as icon has (label:after / label:before)
+  label > wup-spin {
+    --spin-size: var(--ctrl-icon-size);
+    // the same thickness as stroke of icon (2 of 14); item size is re-calculated: otherwise it's taken from :root (3em / 8)
+    --spin-item-size: calc(var(--spin-size) / 7);
+    --spin-2: transparent; // the same look for dark mode
+    flex: none;
+    margin: 0 calc(5px - var(--ctrl-icon-size) / 2) 0 5px;
+  }
+
+  &[w-reverse] label > wup-spin {
+    margin: 0 5px 0 calc(5px - var(--ctrl-icon-size) / 2);
+  }
+
+  [menu] {
+    @include wup-menu;
+
+    // aria-selected is set for item with visual focus (WAI-ARIA combobox): it isn't selected value (no checkmark etc.)
+    li[aria-selected="true"] {
+      color: inherit;
+      display: list-item;
+
+      &:after {
+        content: none;
+      }
+    }
+  }
+}

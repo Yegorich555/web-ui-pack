@@ -72,6 +72,8 @@ interface TestOptions<T> extends BaseTestOptions {
   validations: Record<string, { set: any; failValue: T | undefined; trueValue: T }>;
   validationsSkip?: string[];
   autoCompleteOff?: "off" | "new-password";
+  /** Set true if control doesn't inherit `autoComplete` from form by default (option is `false` instead of `null`) */
+  autoCompleteNoForm?: boolean;
   /** Set true to ignore select in input text */
   noInputSelection?: boolean;
   /** Clears value like user (see $options.clearActions); by default it presses Escape */
@@ -1173,6 +1175,11 @@ export function testBaseControl<T>(cfg: TestOptions<T>) {
     expect(el.$autoComplete).toBeFalsy();
     form.$options.autoComplete = true;
     jest.advanceTimersByTime(1);
+    if (cfg.autoCompleteNoForm) {
+      expect(el.$autoComplete).toBeFalsy(); // option `false` of control isn't overridden by form
+      el.$options.autoComplete = true; // enabled explicitly only: null is replaced with default `false`
+      jest.advanceTimersByTime(1);
+    }
     expect(el.$autoComplete).toBeTruthy();
     expect(el.$refInput.autocomplete).toBeTruthy();
 

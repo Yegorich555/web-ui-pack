@@ -32,6 +32,7 @@ import NumberControlView from "./components/controls/number";
 import LevelControlView from "./components/controls/level";
 import FAQView from "./components/FAQView";
 import SelectManyControlView from "./components/controls/selectMany";
+import SearchControlView from "./components/controls/search";
 import MyLink from "./elements/myLink";
 
 import imgLogo from "./assets/logo.png";
@@ -83,6 +84,7 @@ const routes: IRoute[] = [
   { path: "control/radio", el: RadioControlView, isNested: true, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M7 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0" },
   { path: "control/select", el: SelectControlView, isNested: true, icon: "M1.75 4l1.5 1.5 2.5-2.5M8.5 4.5h5.75M8.5 11h5.75" },
   { path: "control/selectMany", el: SelectManyControlView, isNested: true, icon: "M1.75 4l1.5 1.5 2.5-2.5M1.75 10.5l1.5 1.5 2.5-2.5M8.5 4.5h5.75M8.5 11h5.75" },
+  { path: "control/search", el: SearchControlView, isNested: true, icon: "M1.75 7a5.25 5.25 0 1 0 10.5 0 5.25 5.25 0 1 0-10.5 0M10.75 10.75l3.5 3.5" },
   { path: "control/calendar", el: CalendarControlView, isNested: true, icon: "M3.75 2.75h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2zM5 1v3.25M11 1v3.25M1.75 6.75h12.5M5 9.5h.01M8 9.5h.01M11 9.5h.01M5 12h.01M8 12h.01" },
   { path: "control/date", el: DateControlView, isNested: true, icon: "M3.75 2.75h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2zM5 1v3.25M11 1v3.25M1.75 6.75h12.5" },
   { path: "control/time", el: TimeControlView, isNested: true, icon: "M1.75 8a6.25 6.25 0 1 0 12.5 0 6.25 6.25 0 1 0-12.5 0M8 4.5V8l2.5 1.5" },
