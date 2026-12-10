@@ -414,14 +414,14 @@ export default class WUPLevelControl<
       el.remove();
       t.style.removeProperty(`--p${n + k + 1}`);
     });
-    this.#setActive(Math.min(this.#active, n - 1));
+    this.setActive(Math.min(this._active, n - 1));
   }
 
   /** Index of thumb that user changes (focused or dragged one): keyboard, mouse wheel & popup over the thumb are related to it */
-  #active = 0;
+  protected _active = 0;
   /** Sets index of thumb that user changes & attr [active] on it */
-  #setActive(k: number): void {
-    this.#active = k;
+  protected setActive(k: number): void {
+    this._active = k;
     this.$refThumbs.forEach((el, i) => this.setAttr.call(el, "active", i === k, true));
   }
 
@@ -432,12 +432,12 @@ export default class WUPLevelControl<
     // readonly: rollback changes of browser (attr [readonly] isn't supported by input[type=range])
     t.oninput = (e) =>
       this.$isReadOnly
-        ? this.renderLevel(this.#current)
+        ? this.renderLevel(this.current)
         : this.gotInput(this.$refInputs.indexOf(e.target as HTMLInputElement));
     // WARN: there is no `onfocusin` in HTML spec
     this.appendEvent(t, "focusin", (e) => {
       const k = this.$refInputs.indexOf(e.target as HTMLInputElement);
-      k > -1 && this.#setActive(k);
+      k > -1 && this.setActive(k);
     });
     // WARN: handlers return nothing: returned `false` cancels event (readonly control isn't focused by click)
     this.$refLabel.onpointerdown = (e) => {
@@ -446,7 +446,7 @@ export default class WUPLevelControl<
     // otherwise label click focuses the first input (labelable element): number control in popup (focused on pointerup) loses focus
     // OR another thumb loses focus (option `thumbs` > 1)
     this.$refLabel.onclick = (e) => {
-      (this.#isEdit || this.$refInputs.length > 1) && e.preventDefault();
+      (this._isEdit || this.$refInputs.length > 1) && e.preventDefault();
     };
   }
 
@@ -460,7 +460,7 @@ export default class WUPLevelControl<
     }
     const { from, to, isVertical } = this._opts;
     const isRtl = getComputedStyle(this.$refTrack).direction === "rtl"; // vertical track is rtl: from bottom to top
-    const was = this.#current;
+    const was = this.current;
     const pos = this.levels(was);
     const getValue = (ev: PointerEvent): number => {
       const r = this.$refTrack.getBoundingClientRect();
@@ -483,7 +483,7 @@ export default class WUPLevelControl<
     // & before showing popup (otherwise it's hidden on applying)
     const focus = (): void => {
       const i = this.$refInputs[k ?? a];
-      i !== document.activeElement && i.focus(); // => focusin => #setActive
+      i !== document.activeElement && i.focus(); // => focusin => setActive
     };
     let isMoved = false; // click without move opens number control in popup: see $options.bubble "edit"
     const go = (ev: PointerEvent, isUp?: boolean): void => {
@@ -510,8 +510,10 @@ export default class WUPLevelControl<
     this.setAttribute("dragging", "");
     // touch: value is changed on release or on move along the bar only, otherwise page scrolling via control changes value
     // WARN: browser fires pointermove before pointercancel when it starts scrolling
-    e.pointerType !== "touch" && start();
-    isStarted && go(e);
+    if (e.pointerType !== "touch") {
+      start();
+      go(e);
+    }
 
     const l = this.$refLabel;
     l.setPointerCapture(e.pointerId); // events go to label even outside of it & other elements aren't hovered during the dragging
@@ -528,8 +530,8 @@ export default class WUPLevelControl<
       if (ev.pointerId === e.pointerId) {
         const isUp = ev.type === "pointerup";
         isUp && go(ev, true);
-        this.#stopDragging();
-        const v = this.#current;
+        this.stopDragging();
+        const v = this.current;
         this.renderLevel(v); // rollback declined input
         !this.#ctr.$isEqual(v, was, this) &&
           this.$refInputs[k ?? a].dispatchEvent(new Event("change", { bubbles: true }));
@@ -554,7 +556,7 @@ export default class WUPLevelControl<
     o.placement = this._opts.isVertical
       ? [$right.$middle.$adjust, $left.$middle.$adjust]
       : [$top.$middle.$adjust, $bottom.$middle.$adjust];
-    p.getTargetRect = () => th[this.#active].getBoundingClientRect();
+    p.getTargetRect = () => th[this._active].getBoundingClientRect();
     return this.appendChild(p);
   }
 
@@ -563,25 +565,25 @@ export default class WUPLevelControl<
   protected goShowBubble(): void {
     this.$refBubble ??= this.renderBubble();
     const p = this.$refBubble;
-    const k = this.#active;
+    const k = this._active;
     if (this._opts.bubble === "edit") {
-      let el = this.#editor;
+      let el = this.editor;
       if (!el) {
         el = this.renderEditor();
         p.replaceChildren(el);
       }
-      if (!this.#isEdit) {
-        const [lo, hi] = this.#limits(k);
+      if (!this._isEdit) {
+        const [lo, hi] = this.getLimits(k);
         // allowed range: error is shown in number control, this control gets the nearest allowed value
         el.$options.validations = { min: lo, max: hi };
-        el.$options.label = this.#thumbLabel(k); // visible for screen-readers only (see css)
-        el.$value = this.toArray(this.#current)[k];
+        el.$options.label = this.getThumbLabel(k); // visible for screen-readers only (see css)
+        el.$value = this.toArray(this.current)[k];
       }
     } else {
-      p.textContent = this.#texts[k] ?? ""; // removes number control also
+      p.textContent = this._texts[k] ?? ""; // removes number control also
     }
-    this.setAttr.call(p, "tooltip", !this.#editor, true);
-    this.setAttr.call(p, "aria-hidden", !this.#editor); // screen-readers get text via aria-valuetext
+    this.setAttr.call(p, "tooltip", !this.editor, true);
+    this.setAttr.call(p, "aria-hidden", !this.editor); // screen-readers get text via aria-valuetext
     p.$open();
   }
 
@@ -597,27 +599,27 @@ export default class WUPLevelControl<
   }
 
   /** Returns number control in popup (see $options.bubble "edit"): the only child element (arrow is sibling of popup) */
-  get #editor(): WUPNumberControl | null {
+  protected get editor(): WUPNumberControl | null {
     return (this.$refBubble?.firstElementChild as WUPNumberControl) ?? null;
   }
 
   /** True if user types value of active thumb in number control in popup (see goEdit);
    * active thumb isn't changed meanwhile: focusout of number control (applies value) happens before focusin of another thumb;
    * option `thumbs` reduced via API: active one is clamped to the last thumb (the last value is kept on converting) */
-  #isEdit = false;
+  protected _isEdit = false;
   /** Called on click without move & Enter (see $options.bubble "edit"): focuses number control in popup to type value of active thumb;
    * Enter & focus out apply value (not rounded to step), Escape cancels; Enter & Escape return focus to thumb */
   protected goEdit(): void {
     this.goShowBubble();
-    this.#isEdit = true;
-    const el = this.#editor!;
+    this._isEdit = true;
+    const el = this.editor!;
     // option selectOnFocus: typed value replaces current one
     el.$isReady ? el.focus() : (el.$options.autoFocus = true); // otherwise focus handlers aren't ready yet
   }
 
   /** Returns allowed range of value for thumb `k`: options from, to, min, max & neighbors (thumb can't pass them)
    * @param a values per thumb; positions of thumbs by default (empty value: spread ones, see levels) */
-  #limits(k: number, a = this.levels()): [number, number] {
+  protected getLimits(k: number, a = this.levels()): [number, number] {
     const { from, to, min, max } = this._opts;
     return [
       Math.max(min ?? -Infinity, from, a[k - 1] ?? -Infinity),
@@ -626,7 +628,7 @@ export default class WUPLevelControl<
   }
 
   /** Returns accessible name of thumb `k`: label + `$ariaThumb` (option `thumbs` > 1) */
-  #thumbLabel(k: number): string | null {
+  protected getThumbLabel(k: number): string | null {
     const lbl = this.getLabel();
     const n = this.$refThumbs.length;
     return n > 1 ? `${lbl ?? ""} ${this.#ctr.$ariaThumb(k, n)}`.trim() : lbl;
@@ -638,28 +640,27 @@ export default class WUPLevelControl<
     const o = el.$options;
     o.selectOnFocus = true; // typed value replaces current one
     o.clearButton = false;
-    const { postfix } = this._opts;
-    o.postfix = postfix;
+    o.postfix = this._opts.postfix;
     // decimals of step (the same as gotIncrement for step 'any'): otherwise number control allows integers only
-    const dec = mathFixFP(this.#step()).toString().split(".")[1];
+    const dec = mathFixFP(this.getStep()).toString().split(".")[1];
     o.format = { maxDecimal: dec?.length ?? 0 };
-    el.$initValue = this.toArray(this.#current)[this.#active];
+    el.$initValue = this.toArray(this.current)[this._active];
     el.$onChange = (e) => e.stopPropagation(); // not related to form & this control
     const done = (isApply: boolean, isBack: boolean): void => {
-      if (!this.#isEdit) {
+      if (!this._isEdit) {
         return; // already done: ex. focus returns to control
       }
-      this.#isEdit = false;
-      const k = this.#active;
+      this._isEdit = false;
+      const k = this._active;
       this.goHideBubble();
       const i = this.$refInputs[k];
       isBack && i.focus();
       // readonly: can be set via API while user types
       if (isApply && el.$value != null && !this.$isReadOnly) {
-        const was = this.#current;
-        const v = this.#fit(el.$value, ...this.#limits(k));
+        const was = this.current;
+        const v = this.fitValue(el.$value, ...this.getLimits(k));
         v !== this.toArray(was)[k] && this.gotInput(k, v);
-        !this.#ctr.$isEqual(this.#current, was, this) && i.dispatchEvent(new Event("change", { bubbles: true }));
+        !this.#ctr.$isEqual(this.current, was, this) && i.dispatchEvent(new Event("change", { bubbles: true }));
       }
     };
     el.onkeydown = (e) => {
@@ -678,7 +679,7 @@ export default class WUPLevelControl<
   }
 
   /** Removes handlers & attr [dragging] set on pointerdown */
-  #stopDragging(): void {
+  protected stopDragging(): void {
     const l = this.$refLabel;
     l.onpointermove = null;
     l.onpointerup = null;
@@ -717,7 +718,7 @@ export default class WUPLevelControl<
       case "PageUp":
       case "PageDown":
         // marks (option step): browser moves by 10% of bar that can be less than distance between marks
-        this.#marks.length && (d = k === "PageUp" ? 10 : -10);
+        this._marks.length && (d = k === "PageUp" ? 10 : -10);
         break;
       default:
         break;
@@ -728,7 +729,7 @@ export default class WUPLevelControl<
     } else {
       const isMove = k.startsWith("Page") || k === "Home" || k === "End";
       // value is empty & key doesn't change input.value (Home at `from`) => event `input` isn't fired: so select current position
-      isMove && this.$isEmpty && setTimeout(() => this.$isEmpty && this.gotInput(this.#active)); // timeout to wait for event `input`
+      isMove && this.$isEmpty && setTimeout(() => this.$isEmpty && this.gotInput(this._active)); // timeout to wait for event `input`
     }
   }
 
@@ -762,39 +763,41 @@ export default class WUPLevelControl<
     let d = dir;
     if (e.shiftKey) d *= 10;
     else if (e.ctrlKey) d *= 100;
-    const k = this.#active;
+    const k = this._active;
     const was = this.levels()[k];
     let v: number;
-    if (this.#marks.length) {
+    if (this._marks.length) {
       // the d-th mark in direction: the last one if there are less marks
-      const m = this.#marks.filter((x) => (d > 0 ? x > was : x < was));
+      const m = this._marks.filter((x) => (d > 0 ? x > was : x < was));
       d < 0 && m.reverse(); // the nearest one is the first
       v = m[Math.min(Math.abs(d), m.length) - 1] ?? was;
     } else {
-      let x = was + d * this.#step();
+      let x = was + d * this.getStep();
       if (typeof step === "number" && step > 0) {
         // the nearest grid value back to `was` (like browser stepUp/stepDown): 12 + 5 => 15, 12 - 5 => 10 (Math.round gives 5)
         const n = mathFixFP((x - from) / step);
         x = from + (d > 0 ? Math.floor(n) : Math.ceil(n)) * step;
       }
-      v = this.#fit(mathFixFP(x), from, to); // without marks it's clamp
+      v = this.fitValue(mathFixFP(x), from, to); // without marks it's clamp
     }
     (v !== was || this.$isEmpty) && this.gotInput(k, v); // empty value & value isn't changed (ArrowDown at `from`) => select current position
   }
 
   /** Returns numeric increment: option step OR 1% of bar for step 'any' (the same as browser) & marks */
-  #step(): number {
+  protected getStep(): number {
     const { from, to, step } = this._opts;
     return typeof step === "number" && step > 0 ? step : (to - from) / 100;
   }
 
   /** Values of tick marks (option step as marks) sorted ascending & limited by options from, to */
-  #marks: number[] = [];
+  protected _marks: number[] = [];
+  /** Positions of tick marks on the bar in percents (see _marks): constant per options, so they aren't recomputed on render */
+  protected _markPos: number[] = [];
   /** Returns value fitted to range [lo, hi]: the nearest mark inside it (if there is any) for option step as marks */
-  #fit(x: number, lo: number, hi: number): number {
+  protected fitValue(x: number, lo: number, hi: number): number {
     let r = Math.min(Math.max(x, lo), hi);
     let d = Infinity;
-    this.#marks.forEach((m) => {
+    this._marks.forEach((m) => {
       if (m >= lo && m <= hi && Math.abs(m - x) < d) {
         d = Math.abs(m - x);
         r = m;
@@ -809,30 +812,30 @@ export default class WUPLevelControl<
    * @param raw value selected by user; input.value by default (fitted by browser to options from, to, step) */
   protected gotInput(k: number, raw = this.$refInputs[k].valueAsNumber): void {
     const a = this.levels(); // empty value: other thumbs get their current positions
-    const x = this.#fit(raw, a[k - 1] ?? -Infinity, a[k + 1] ?? Infinity); // neighbors
-    a[k] = this.#fit(x, ...this.#limits(k, a));
+    const x = this.fitValue(raw, a[k - 1] ?? -Infinity, a[k + 1] ?? Infinity); // neighbors
+    a[k] = this.fitValue(x, ...this.getLimits(k, a));
     const v = this.toValue(a);
     this._validTimer && clearTimeout(this._validTimer);
-    clearTimeout(this.#inputTimer);
+    clearTimeout(this._inputTimer);
     if (this._opts.debounceMs) {
-      this.#next = v;
+      this._next = v;
       this.renderLevel(v); // at once: $value is changed after $options.debounceMs
-      this.#inputTimer = setTimeout(() => this.setValue(v, SetValueReasons.userInput), this._opts.debounceMs);
+      this._inputTimer = setTimeout(() => this.setValue(v, SetValueReasons.userInput), this._opts.debounceMs);
     } else {
       this.setValue(v, SetValueReasons.userInput);
     }
     x !== a[k] && this.declineInput(k, x);
   }
 
-  #inputTimer?: ReturnType<typeof setTimeout>;
+  protected _inputTimer?: ReturnType<typeof setTimeout>;
   /** Value selected by user but not applied yet (waits for $options.debounceMs) */
-  #next?: ValueType;
+  protected _next?: ValueType;
   /** Returns value shown to user: pending one (waits for $options.debounceMs) or $value */
-  get #current(): ValueType | undefined {
-    return this.#next ?? this.$value;
+  protected get current(): ValueType | undefined {
+    return this._next ?? this.$value;
   }
 
-  #declineTimer?: ReturnType<typeof setTimeout>;
+  protected _declineTimer?: ReturnType<typeof setTimeout>;
   /** Shows value restricted by options min/max for a while and rolls back to the nearest allowed (already applied to $value)
    *  so user sees that input works but value isn't allowed; rollback happens on pointer release OR after 300ms for keyboard
    * @param k index of thumb */
@@ -840,30 +843,30 @@ export default class WUPLevelControl<
     const a = this.levels();
     a[k] = raw;
     this.renderLevel(this.toValue(a), true); // WARN: aria-valuetext isn't changed: screen-readers announce only allowed value
-    clearTimeout(this.#declineTimer);
+    clearTimeout(this._declineTimer);
     if (!this.hasAttribute("dragging")) {
-      this.#declineTimer = setTimeout(() => this.renderLevel(this.#current), 300);
+      this._declineTimer = setTimeout(() => this.renderLevel(this.current), 300);
     }
   }
 
   /** Returns positions of thumbs: values + missing ones (empty value) spread evenly between options from|min & to|max
    * (rounded to step OR the nearest mark for option step as marks)
    * @param v value OR values per thumb; current value by default */
-  levels(v: ValueType | number[] | undefined = this.#current): number[] {
+  levels(v: ValueType | number[] | undefined = this.current): number[] {
     const r = this.toArray(v); // new sorted array
     const n = this.$refThumbs.length;
     const { from, step } = this._opts;
-    const [lo, hi] = this.#limits(0, []); // without neighbors: options from, to, min, max
+    const [lo, hi] = this.getLimits(0, []); // without neighbors: options from, to, min, max
     for (let k = r.length; k < n; ++k) {
       let x = n > 1 ? lo + ((hi - lo) * k) / (n - 1) : lo;
       typeof step === "number" && step > 0 && (x = from + Math.round((x - from) / step) * step);
-      r.push(mathFixFP(this.#fit(x, lo, hi)));
+      r.push(mathFixFP(this.fitValue(x, lo, hi)));
     }
     return r;
   }
 
   /** Texts of values rendered last time (see renderLevel) */
-  #texts: string[] = [];
+  protected _texts: string[] = [];
   /** Called when need to update thumbs, filled part, text of value & inputs according to value;
    * empty value => bar isn't filled & thumbs are spread (see levels)
    * @param isDeclined value isn't allowed (see declineInput): visible part only, inputs keep allowed value */
@@ -883,22 +886,22 @@ export default class WUPLevelControl<
     f.insetInlineStart = `${start}%`;
     f.inlineSize = `${end - start}%`;
     const marks = this.$refMarks.children;
-    this.#marks.forEach((m, i) => {
-      const x = this.toPercent(m);
+    this._markPos.forEach((x, i) => {
       this.setAttr.call(marks[i], "on", a.length > 0 && x >= start && x <= end, true);
     });
 
-    const texts = a.map((x) => this._opts.renderValue(x, this.toPercent(x), this));
-    this.#texts = texts;
-    this.$refValue.textContent = texts.join(this.#ctr.$delimiter);
+    const texts = a.map((x, k) => this._opts.renderValue(x, p[k], this)); // pos starts with sorted a
+    this._texts = texts;
+    const txt = texts.join(this.#ctr.$delimiter);
+    this.$refValue.textContent = txt;
     const b = this.$refBubble;
     if (b && !b.$isClosing) {
       // closing one keeps the last value
-      const el = this.#editor;
+      const el = this.editor;
       if (!el) {
-        b.textContent = texts[this.#active] ?? "";
-      } else if (!this.#isEdit) {
-        el.$value = a[this.#active]; // number control in popup follows value while user doesn't type it
+        b.textContent = texts[this._active] ?? "";
+      } else if (!this._isEdit) {
+        el.$value = a[this._active]; // number control in popup follows value while user doesn't type it
       }
     }
 
@@ -913,7 +916,7 @@ export default class WUPLevelControl<
         // required for meter (progressbar without it is indeterminate): `from` for empty value, the first one for several values
         type === "meter" && (now = a[k] ?? from);
         this.setAttr.call(i, "aria-valuenow", now?.toString());
-        this.setAttr.call(i, "aria-valuetext", isJoined ? this.$refValue.textContent : texts[k]);
+        this.setAttr.call(i, "aria-valuetext", isJoined ? txt : texts[k]);
       });
     }
   }
@@ -924,27 +927,27 @@ export default class WUPLevelControl<
   }
 
   /** Reason of the current setValue call: storageSet is called inside it */
-  #reason?: SetValueReasons;
+  protected _reason?: SetValueReasons;
   protected override setValue(v: ValueType | undefined, reason: SetValueReasons): boolean | null {
-    clearTimeout(this.#inputTimer); // value set via API cancels pending user input
-    this.#next = undefined;
-    this.#reason = reason;
+    clearTimeout(this._inputTimer); // value set via API cancels pending user input
+    this._next = undefined;
+    this._reason = reason;
     const r = super.setValue(v, reason);
-    this.#reason = undefined;
+    this._reason = undefined;
     // not ready: rendered on ready; inside gotChanges: rendered at the end of it
-    r !== null && !this.#inChanges && this.renderLevel(v);
+    r !== null && !this._inChanges && this.renderLevel(v);
     return r;
   }
 
-  #storageTimer?: ReturnType<typeof setTimeout>;
+  protected _storageTimer?: ReturnType<typeof setTimeout>;
   /** User input is saved (& synced with other controls) after 300ms of pause: value is changed per frame while user drags thumb
    * OR holds key, but browsers rate-limit `history.replaceState` (option storage "url": Safari throws after 100 calls per 30s) */
   protected override storageSet(v: ValueType | undefined): void {
-    clearTimeout(this.#storageTimer);
-    this.#storageTimer = undefined;
-    if (this.#reason === SetValueReasons.userInput) {
-      this.#storageTimer = setTimeout(() => {
-        this.#storageTimer = undefined;
+    clearTimeout(this._storageTimer);
+    this._storageTimer = undefined;
+    if (this._reason === SetValueReasons.userInput) {
+      this._storageTimer = setTimeout(() => {
+        this._storageTimer = undefined;
         super.storageSet(v);
       }, 300);
     } else {
@@ -955,17 +958,17 @@ export default class WUPLevelControl<
   /** Option `thumbs` > 1: error describes every thumb (base applies it to $refInput only) */
   protected override goShowError(err: string, target: HTMLElement): void {
     super.goShowError(err, target);
-    this.#applyError(this.$refError, err);
+    this.applyError(this.$refError, err);
   }
 
   protected override goHideError(): void {
     const p = this.$refError;
     super.goHideError();
-    this.#applyError(p, "");
+    this.applyError(p, "");
   }
 
   /** Sets validity & aria-describedby of error to every input; empty `err` removes them */
-  #applyError(p: HTMLElement | undefined, err: string): void {
+  protected applyError(p: HTMLElement | undefined, err: string): void {
     p &&
       this.$refInputs.forEach((i) => {
         i.setCustomValidity?.(err); // span[role] for option type progressbar/meter has no validity
@@ -980,14 +983,15 @@ export default class WUPLevelControl<
       .map((m) => (typeof m === "number" ? { value: m } : m))
       .filter((m) => m.value >= from && m.value <= to)
       .sort((x, y) => x.value - y.value);
-    this.#marks = arr.map((m) => m.value);
+    this._marks = arr.map((m) => m.value);
+    this._markPos = this._marks.map((x) => this.toPercent(x));
 
     const box = this.$refMarks;
     box.replaceChildren(
-      ...arr.map((m) => {
+      ...arr.map((m, i) => {
         const el = document.createElement("span");
         el.setAttribute("mark", "");
-        el.style.setProperty("--pos", `${this.toPercent(m.value)}%`); // css-var: vertical marks have own writing-mode (see css)
+        el.style.setProperty("--pos", `${this._markPos[i]}%`); // css-var: vertical marks have own writing-mode (see css)
         el.textContent = m.text ?? "";
         this.setAttr.call(el, "off", (min != null && m.value < min) || (max != null && m.value > max), true);
         return el;
@@ -1001,9 +1005,9 @@ export default class WUPLevelControl<
   }
 
   /** True while gotChanges is in progress: setValue (initValue, converting) skips rendering till the end of it */
-  #inChanges = false;
+  protected _inChanges = false;
   protected override gotChanges(propsChanged: Array<keyof WUP.Level.Options | any> | null): void {
-    this.#inChanges = true;
+    this._inChanges = true;
     // before super: it applies aria-label etc. to $refInput; null on re-connect also (type could be changed while removed)
     const isThumbs = !propsChanged || propsChanged.includes("thumbs");
     (isThumbs || propsChanged.includes("type")) && this.renderInputs();
@@ -1028,9 +1032,9 @@ export default class WUPLevelControl<
         a.length > n && a.splice(n - 1, a.length - n);
         const last = a[a.length - 1];
         const m = n - a.length;
-        const [, hi] = this.#limits(0, []); // without neighbors: options to, max
+        const [, hi] = this.getLimits(0, []); // without neighbors: options to, max
         for (let j = 1; j <= m; ++j) {
-          a.push(mathFixFP(this.#fit(last + ((hi - last) * j) / m, Math.min(last, hi), Math.max(last, hi))));
+          a.push(mathFixFP(this.fitValue(last + ((hi - last) * j) / m, Math.min(last, hi), Math.max(last, hi))));
         }
         return a as ValueType;
       });
@@ -1046,7 +1050,7 @@ export default class WUPLevelControl<
         // marks: otherwise browser fits input.value to step (see renderLevel)
         i.step = typeof step === "number" && step > 0 ? step.toString() : "any";
         this.setAttr.call(i, "aria-orientation", isVertical && "vertical");
-        n > 1 && this.setAttr.call(i, "aria-label", this.#thumbLabel(k)); // otherwise base sets it to $refInput
+        n > 1 && this.setAttr.call(i, "aria-label", this.getThumbLabel(k)); // otherwise base sets it to $refInput
       } else {
         i.setAttribute("aria-valuemin", from);
         i.setAttribute("aria-valuemax", to);
@@ -1063,23 +1067,23 @@ export default class WUPLevelControl<
     min != null ? s.setProperty("--min", `${this.toPercent(min)}%`) : s.removeProperty("--min");
     max != null ? s.setProperty("--max", `${this.toPercent(max)}%`) : s.removeProperty("--max");
 
-    this.#inChanges = false;
-    this.renderLevel(this.#current);
+    this._inChanges = false;
+    this.renderLevel(this.current);
   }
 
   protected override gotRemoved(): void {
     super.gotRemoved();
-    this.#stopDragging();
-    clearTimeout(this.#declineTimer);
-    clearTimeout(this.#inputTimer);
+    this.stopDragging();
+    clearTimeout(this._declineTimer);
+    clearTimeout(this._inputTimer);
     // pending user input is saved at once: otherwise it's lost
-    if (this.#storageTimer) {
-      clearTimeout(this.#storageTimer);
-      this.#storageTimer = undefined;
+    if (this._storageTimer) {
+      clearTimeout(this._storageTimer);
+      this._storageTimer = undefined;
       super.storageSet(this.$value);
     }
-    this.#next = undefined;
-    this.#isEdit = false;
+    this._next = undefined;
+    this._isEdit = false;
     this.$refBubble?.remove();
     this.$refBubble = undefined;
   }
