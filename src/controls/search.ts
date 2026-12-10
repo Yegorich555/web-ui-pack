@@ -172,12 +172,15 @@ export default class WUPSearchControl<
   _items?: WUP.Search.MenuItem<ItemType>[];
   /** The last assigned `$options.items` till it's resolved: results of others are outdated */
   #pending?: Promise<WUP.Search.MenuItem<ItemType>[]>;
-  /** User changed text: search isn't started yet (waiting for debounce & `$change`) */
-  #isTyping = false;
+  /** Value typed by user is applied: waiting for handlers of `$change` (it's fired async) that start search */
+  #isChanging = false;
+  /** Menu is closed by user (Escape, click, chosen item etc.): new results don't reopen it
+   *  till user opens it again (typing, click, arrow keys) or presses Enter */
+  #isDismissed = false;
 
   /** Returns whether results are pending: user types text or `$options.items` isn't resolved yet (spinner is shown instead of icon) */
   get $isPending(): boolean {
-    return this.#isTyping || !!this.#pending;
+    return this.isInputPending || this.#isChanging || !!this.#pending;
   }
 
   protected override renderControl(): void {
@@ -212,7 +215,7 @@ export default class WUPSearchControl<
     this.showItems(items);
   }
 
-  /** Called when results are fetched: renders them & opens popup-menu if control is focused
+  /** Called when results are fetched: renders them & opens popup-menu if control is focused (and menu isn't closed by user)
    * @param items `undefined` to reset results (menu is closed) */
   protected showItems(items: WUP.Search.MenuItem<ItemType>[] | undefined): void {
     this._items = items;
@@ -223,7 +226,7 @@ export default class WUPSearchControl<
     }
     if (!this.canOpenMenu(MenuOpenCases.onManualCall)) {
       this.goCloseMenu(MenuCloseCases.OnOptionsChange);
-    } else if (this.$isFocused) {
+    } else if (this.$isFocused && !this.#isDismissed) {
       this.goOpenMenu(MenuOpenCases.onInput);
     }
     items && this.$isFocused && this.$ariaSpeak(this.#ctr.$ariaResults(items.length)); // WCAG 4.1.3: status message
@@ -304,7 +307,25 @@ export default class WUPSearchControl<
       return; // custom action of item
     }
     this.fireEvent("$itemClick", { detail: { item, i, relatedEvent: e } });
+    this.#isDismissed = true; // results of pending search don't reopen menu (Enter on focused item closes it as `OnPressEnter`)
     setTimeout(() => this.goCloseMenu(MenuCloseCases.onSelect)); // without timeout click-listener of control opens menu again
+  }
+
+  protected override goOpenMenu(
+    openCase: MenuOpenCases,
+    e?: MouseEvent | FocusEvent | KeyboardEvent | null
+  ): Promise<WUPPopupElement | null> {
+    !this.$isOpened && (this.#isDismissed = false); // user opens menu again: by typing, click, arrow keys etc.
+    return super.goOpenMenu(openCase, e);
+  }
+
+  protected override goCloseMenu(closeCase: MenuCloseCases, e?: MouseEvent | FocusEvent | null): Promise<boolean> {
+    const was = this.$isOpened;
+    const r = super.goCloseMenu(closeCase, e);
+    // new results don't reopen menu closed by user; except Enter: it starts search & its results are shown
+    const isDismiss = closeCase !== MenuCloseCases.OnPressEnter && closeCase !== MenuCloseCases.OnOptionsChange;
+    was && !this.$isOpened && isDismiss && (this.#isDismissed = true);
+    return r;
   }
 
   protected override focusMenuItemByKeydown(e: KeyboardEvent): void {
@@ -350,22 +371,19 @@ export default class WUPSearchControl<
   }
 
   protected override gotKeyDown(e: KeyboardEvent): void {
-    // Enter starts search at once without waiting for debounce
-    e.key === "Enter" &&
-      !this._focusedMenuItem &&
-      this.setValue(this.parseInput(this.$refInput.value), SetValueReasons.userInput, true);
+    // Enter starts search at once without waiting for debounce; Enter on focused item clicks it (focus is reset after closing animation)
+    if (e.key === "Enter" && !e.isComposing && !(this.$isOpened && this._focusedMenuItem)) {
+      this.#isDismissed = false; // results are shown even if menu is closed by user
+      this.applyInput();
+    }
     super.gotKeyDown(e);
   }
 
   protected override gotInput(e: WUP.Text.GotInputEvent): void {
-    this.$isOpened && this.focusMenuItem(null); // results will be changed
-    if (this.$refInput.value.trim()) {
-      this.#isTyping = true;
-      this.changePending(true);
-    } else {
-      this.setValue(undefined, SetValueReasons.userInput, true); // nothing to search: apply at once without waiting for debounce
-    }
+    this._focusedMenuItem && this.focusMenuItem(null); // results will be changed; menu can be closing (focus is reset after animation)
     super.gotInput(e);
+    !this.$refInput.value.trim() && this.applyInput(); // nothing to search: apply at once without waiting for debounce
+    this.changePending(this.$isPending); // spinner isn't shown when text isn't parsed (mask declines char etc.)
   }
 
   protected override setValue(v: string | undefined, reason: SetValueReasons, skipInput = false): boolean | null {
@@ -373,17 +391,16 @@ export default class WUPSearchControl<
     const r = super.setValue(v, reason, skipInput);
     if (r && this.$isEmpty) {
       // text is cleared: results aren't actual anymore
+      this._opts.items = null; // without event; otherwise the same promise (cached by api) assigned for the same text again isn't fetched
       this.#pending = undefined;
       this.showItems(undefined);
-    }
-    if (r && reason === SetValueReasons.userInput && !this.$isEmpty) {
+    } else if (r && reason === SetValueReasons.userInput) {
       // user finished typing: hide spinner if handlers of $change (it's fired async) don't start search
+      this.#isChanging = true;
       setTimeout(() => {
-        this.#isTyping = false;
+        this.#isChanging = false;
         this._opts.items === was && this.changePending(this.$isPending); // otherwise it's updated on processing new items
       });
-    } else {
-      this.#isTyping = false; // typed text is replaced OR applied without changes OR nothing to search
     }
     this.changePending(this.$isPending);
     return r;

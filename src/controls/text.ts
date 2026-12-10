@@ -435,7 +435,33 @@ export default class WUPTextControl<
   }
 
   _inputError?: string;
-  #inputTimer?: ReturnType<typeof setTimeout>;
+  /** The last input waiting for debounce (option `debounceMs`) */
+  #pendingInput?: {
+    /** Validates & sets value parsed from text */
+    act: () => void;
+    /** Whether text is parsed (or empty): value is changed by `act` */
+    isParsed: boolean;
+    timer: ReturnType<typeof setTimeout>;
+  };
+
+  /** Returns whether value parsed from text typed by user is waiting for debounce (option `debounceMs`) */
+  protected get isInputPending(): boolean {
+    return !!this.#pendingInput?.isParsed;
+  }
+
+  /** Applies text typed by user at once without waiting for debounce (option `debounceMs`); does nothing if nothing is pending */
+  protected applyInput(): void {
+    const p = this.#pendingInput;
+    this.#cancelInput();
+    p?.act();
+  }
+
+  /** Cancels applying of the last input waiting for debounce (option `debounceMs`) */
+  #cancelInput(): void {
+    clearTimeout(this.#pendingInput?.timer);
+    this.#pendingInput = undefined;
+  }
+
   /** Called when user types text (on "input" event) */
   protected gotInput(e: WUP.Text.GotInputEvent): void {
     const isBrowserAutofill = e.isTrusted && e.inputType == null;
@@ -489,9 +515,10 @@ export default class WUPTextControl<
     };
 
     this._validTimer && clearTimeout(this._validTimer);
-    this.#inputTimer && clearTimeout(this.#inputTimer);
+    this.#cancelInput();
     if (this._opts.debounceMs) {
-      this.#inputTimer = setTimeout(act, this._opts.debounceMs);
+      const timer = setTimeout(() => this.applyInput(), this._opts.debounceMs);
+      this.#pendingInput = { act, isParsed: isParsedOrEmpty, timer };
     } else {
       act();
     }
@@ -597,7 +624,7 @@ export default class WUPTextControl<
 
   protected override setValue(v: ValueType | undefined, reason: SetValueReasons, skipInput = false): boolean | null {
     if (!skipInput) {
-      this.#inputTimer && clearTimeout(this.#inputTimer); // typed text is replaced: otherwise it's applied after debounce
+      this.#cancelInput(); // typed text is replaced: otherwise it's applied after debounce
       this.setInputValue(v as string, reason);
     }
     const isChanged = super.setValue(v, reason);

@@ -291,13 +291,17 @@ describe("control.search", () => {
     el.$onChange = jest.fn();
     await h.userTypeText(el.$refInput, "Do");
     expect(el.$value).toBe(undefined);
+    const setValue = jest.spyOn(el, "setValue");
     expect(pressKey("Enter")).toBe(false); // menu is closed: Enter isn't prevented (form can be submitted)
     expect(el.$value).toBe("Do"); // without waiting for debounce
     await h.wait(1);
     expect(el.$onChange).toBeCalledTimes(1);
-    await h.wait(500); // debounce ends with the same text
+    await h.wait(500); // debounce time
+    expect(setValue).toBeCalledTimes(1); // debounce is cancelled: text isn't applied again
     expect(el.$onChange).toBeCalledTimes(1);
     expect(el.$isPending).toBe(false);
+    pressKey("Enter"); // nothing is pending
+    expect(setValue).toBeCalledTimes(1);
 
     // menu is opened: Enter starts search & closes menu
     await typeAndShow("Le");
@@ -310,6 +314,186 @@ describe("control.search", () => {
     expect(el.$onChange).toBeCalledTimes(1);
     expect(el.$isOpened).toBe(false);
     expect(el.$refInput.value).toBe("Leo"); // text isn't rolled back
+  });
+
+  test("Enter during IME composition doesn't start search", async () => {
+    el.$onChange = jest.fn();
+    await h.userTypeText(el.$refInput, "日本");
+    const ev = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true });
+    el.$refInput.dispatchEvent(ev); // Enter commits composition
+    expect(el.$value).toBe(undefined); // waiting for debounce
+    await h.wait(1);
+    expect(el.$onChange).not.toBeCalled();
+    await h.wait(500);
+    expect(el.$value).toBe("日本");
+  });
+
+  test("Enter during closing animation starts search", async () => {
+    h.setupCssCompute((elt) => elt.tagName === "WUP-POPUP", { transitionDuration: "0.3s" });
+    el.$onItemClick = jest.fn();
+    await typeAndShow("ab");
+    expect(el.$isOpened).toBe(true);
+    pressKey("ArrowDown");
+    expect(focusedText()).toBe("Donny");
+    pressKey("Escape"); // focused item is reset after animation
+    expect(el.$isOpened).toBe(false);
+
+    await h.userTypeText(el.$refInput, "x", { clearPrevious: false }); // it opens menu again
+    expect(el._focusedMenuItem).toBeFalsy(); // results will be changed
+    pressKey("Enter");
+    expect(el.$value).toBe("abx"); // without waiting for debounce
+    await h.wait();
+    expect(el.$onItemClick).not.toBeCalled(); // previously focused item isn't clicked
+  });
+
+  test("menu closed by user isn't reopened by new results", async () => {
+    await typeAndShow("ab");
+    expect(el.$isOpened).toBe(true);
+
+    // Escape during debounce
+    await h.userTypeText(el.$refInput, "c", { clearPrevious: false });
+    expect(pressKey("Escape")).toBe(true);
+    await h.wait(); // debounce + search + results
+    expect(el.$value).toBe("abc");
+    expect(el.$isPending).toBe(false);
+    expect(el.$isOpened).toBe(false);
+
+    // typing opens menu again
+    await h.userTypeText(el.$refInput, "d", { clearPrevious: false });
+    expect(el.$isOpened).toBe(true);
+
+    // Escape while results are pending
+    const req = fakeRequest();
+    el.$onChange = () => (el.$options.items = req.promise);
+    await h.wait(600); // search "abcd" is started
+    expect(el.$isPending).toBe(true);
+    pressKey("Escape");
+    await h.wait();
+    req.resolve(getItems());
+    await h.wait();
+    expect(el.$isPending).toBe(false);
+    expect(el.$isOpened).toBe(false);
+
+    // arrow key opens menu again
+    expect(pressKey("ArrowDown")).toBe(true);
+    await h.wait();
+    expect(el.$isOpened).toBe(true);
+    expect(focusedText()).toBe("Donny");
+
+    // click on item while results are pending
+    const req2 = fakeRequest();
+    el.$onChange = () => (el.$options.items = req2.promise);
+    await h.userTypeText(el.$refInput, "e", { clearPrevious: false });
+    await h.wait(600); // search "abcde" is started
+    expect(el.$isPending).toBe(true);
+    await h.userClick(el.$refPopup.querySelector("li"));
+    await h.wait();
+    expect(el.$isOpened).toBe(false);
+    req2.resolve(getItems());
+    await h.wait();
+    expect(el.$isOpened).toBe(false);
+  });
+
+  test("Enter shows results of search started by it", async () => {
+    await typeAndShow("ab");
+    expect(el.$isOpened).toBe(true);
+
+    // menu is closed by user: Enter starts search & its results open menu
+    const req = fakeRequest();
+    el.$onChange = () => (el.$options.items = req.promise);
+    await h.userTypeText(el.$refInput, "c", { clearPrevious: false });
+    pressKey("Escape");
+    await h.wait(1);
+    expect(el.$isOpened).toBe(false);
+    expect(pressKey("Enter")).toBe(false);
+    expect(el.$value).toBe("abc");
+    req.resolve(getItems());
+    await h.wait();
+    expect(el.$isOpened).toBe(true);
+
+    // menu is opened: Enter closes it & results of search open it again
+    const req2 = fakeRequest();
+    el.$onChange = () => (el.$options.items = req2.promise);
+    await h.userTypeText(el.$refInput, "d", { clearPrevious: false });
+    expect(pressKey("Enter")).toBe(true);
+    expect(el.$value).toBe("abcd");
+    await h.wait();
+    expect(el.$isOpened).toBe(false);
+    req2.resolve(getItems());
+    await h.wait();
+    expect(el.$isOpened).toBe(true);
+  });
+
+  test("clearing text resets $options.items", async () => {
+    const cache = {};
+    const api = jest.fn((s) => Promise.resolve([{ value: s, text: s }]));
+    // handler doesn't reset results & returns the same promise for the same text
+    el.$onChange = () => el.$value && (el.$options.items = cache[el.$value] || (cache[el.$value] = api(el.$value)));
+    await h.userTypeText(el.$refInput, "ab");
+    await h.wait();
+    expect(el.$isOpened).toBe(true);
+
+    await h.userRemove(el.$refInput, { removeCount: 2 });
+    expect(el.$value).toBe(undefined);
+    expect(el.$options.items).toBe(null);
+    expect(el._items).toBe(undefined);
+
+    // the same promise is assigned again
+    await h.userTypeText(el.$refInput, "ab", { clearPrevious: false });
+    expect(el.$isPending).toBe(true);
+    await h.wait();
+    expect(api).toBeCalledTimes(1);
+    expect(el.$isPending).toBe(false);
+    expect(el._items).toStrictEqual([{ value: "ab", text: "ab" }]);
+    expect(el.$isOpened).toBe(true);
+
+    // re-appended control doesn't render results of cleared text
+    await h.userRemove(el.$refInput, { removeCount: 2 });
+    document.body.appendChild(el);
+    await h.wait();
+    expect(el._items).toBe(undefined);
+  });
+
+  test("spinner isn't shown when typed text isn't applied", async () => {
+    el.$onChange = jest.fn();
+    el.$options.mask = "000";
+    await h.wait(1);
+    await h.userTypeText(el.$refInput, "1");
+    expect(el.$isPending).toBe(true);
+    await h.wait();
+    expect(el.$value).toBe("1");
+    expect(el.$isPending).toBe(false);
+
+    // mask declines char
+    await h.userTypeText(el.$refInput, "a", { clearPrevious: false });
+    expect(el.$isPending).toBe(false);
+    expect(el.querySelector("wup-spin")).toBe(null);
+    await h.wait();
+    expect(el.$refInput.value).toBe("1");
+    expect(el.$isPending).toBe(false);
+
+    // text can't be parsed
+    el.$options.mask = "";
+    await h.wait(1);
+    el.canParseInput = () => false;
+    await h.userTypeText(el.$refInput, "2", { clearPrevious: false });
+    expect(el.$isPending).toBe(false);
+    delete el.canParseInput;
+
+    // parsing throws error: Enter applies text at once without throwing error out of keydown handler
+    el.parseInput = () => {
+      throw new RangeError("Out of range");
+    };
+    await h.userTypeText(el.$refInput, "3", { clearPrevious: false });
+    expect(el.$isPending).toBe(false);
+    const onErr = jest.fn();
+    window.addEventListener("error", onErr);
+    pressKey("Enter");
+    window.removeEventListener("error", onErr);
+    expect(onErr).not.toBeCalled();
+    expect(el._isValid).toBe(false); // input error is validated at once
+    expect(el.$value).toBe("1");
+    delete el.parseInput;
   });
 
   test("menu: click on item", async () => {
