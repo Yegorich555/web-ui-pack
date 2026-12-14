@@ -2,7 +2,7 @@
 
 # Changelog
 
-## 1.3.1 (\_\_\_)
+## 1.3.1 (Dec 14, 2026)
 
 ### New Features
 
