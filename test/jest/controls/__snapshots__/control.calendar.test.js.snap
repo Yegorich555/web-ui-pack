@@ -1086,8 +1086,8 @@ exports[`control.calendar common tests render + styles 2`] = `
   --ctrl-err-valid: #54d754;
 }
   :root {
-  --ctrl-clr-selected: #fff;
-  --ctrl-clr-selected-bg: #007e95;
+  --ctrl-clr-selected: var(--ctrl-bg);
+  --ctrl-clr-selected-bg: var(--ctrl-selected);
   --ctrl-clr-range-bg: color-mix(in srgb, var(--ctrl-clr-selected-bg) 30%, transparent);
   --ctrl-clr-w: 17em;
   --ctrl-clr-cell-gap: 0px;
