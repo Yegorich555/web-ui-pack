@@ -9,7 +9,7 @@ interface IFormState {
   /** Comma-separated rules */
   accept?: string;
   multiple: boolean;
-  /** Bytes */
+  /** KBytes */
   maxSize?: number;
 }
 
@@ -25,8 +25,8 @@ const presets: IPreset[] = [
   { label: "Any file", details: "{}", form: {} },
   {
     label: "Image up to 1Mb",
-    details: '{ accept: ["image/*"], maxSize: 1048576 }',
-    form: { accept: "image/*", maxSize: 1048576 },
+    details: '{ accept: ["image/*"], maxSize: 1024 }',
+    form: { accept: "image/*", maxSize: 1024 },
   },
   {
     label: "Documents",
@@ -144,7 +144,7 @@ export default function SelectFilesView() {
             }}
           />
           <wup-num
-            w-label="maxSize (bytes)"
+            w-label="maxSize (KBytes)"
             ref={(el) => {
               if (el) {
                 el.$value = form.maxSize;
@@ -210,7 +210,7 @@ btn.onclick = async () => {
   try {
     const url = await selectFiles((files) => api.upload(files[0]), {
       accept: ["image/*", ".pdf"], // mime-types, mime-groups &/or extensions
-      maxSize: 10_000_000, // bytes
+      maxSize: 10240, // KBytes: 10 MB
     });
     if (url === null) {
       return; // the dialog is closed without selecting

@@ -2,6 +2,18 @@
 
 # Changelog
 
+## 1.4.0 (\_\_\_)
+
+### New Features
+
+- [FileControl](src/controls/file.ts)
+
+### Fixes & Improvements
+
+- helper [selectFiles](src/helpers/files/selectFiles.ts). **BREAKING:** option **maxSize** is in KBytes instead of bytes
+
+---
+
 ## 1.3.1 (Dec 14, 2026)
 
 ### New Features

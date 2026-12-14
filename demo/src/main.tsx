@@ -30,6 +30,7 @@ import TimeControlView from "./components/controls/time";
 import DateTimeView from "./components/controls/dateTime";
 import NumberControlView from "./components/controls/number";
 import LevelControlView from "./components/controls/level";
+import FileControlView from "./components/controls/file";
 import FAQView from "./components/FAQView";
 import SelectManyControlView from "./components/controls/selectMany";
 import SearchControlView from "./components/controls/search";
@@ -78,6 +79,7 @@ const routes: IRoute[] = [
   { path: "control/password", el: PasswordControlView, isNested: true, icon: "M4.25 7.25h7.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM5 7.25V5a3 3 0 0 1 6 0v2.25" },
   { path: "control/number", el: NumberControlView, isNested: true, icon: "M2.5 5.75h11M2.5 10.25h11M6.5 2 5.5 14M10.5 2l-1 12" },
   { path: "control/level", el: LevelControlView, isNested: true, icon: "M2 4.5h6M11 4.5h3M2 11.5h2M7 11.5h7M9.5 3v3M5.5 10v3" },
+  { path: "control/file", el: FileControlView, isNested: true, icon: "M9.5 1.75H4.25a1.5 1.5 0 0 0-1.5 1.5v9.5a1.5 1.5 0 0 0 1.5 1.5h7.5a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.75V5.5h3.75M8 12.25v-5M5.75 9.25 8 7l2.25 2.25" },
   { path: "control/switch", el: SwitchControlView, isNested: true, icon: "M5 3.75h6a4.25 4.25 0 0 1 0 8.5H5a4.25 4.25 0 0 1 0-8.5zM9 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0" },
   { path: "control/check", el: CheckControlView, isNested: true, icon: "M3.75 1.75h8.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8.5a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2zM5 8.25l2 2 4-4.25" },
   { path: "control/checkTree", el: CheckTreeControlView, isNested: true, icon: "M2.75 1.5h3a1.25 1.25 0 0 1 1.25 1.25v3a1.25 1.25 0 0 1-1.25 1.25h-3a1.25 1.25 0 0 1-1.25-1.25v-3a1.25 1.25 0 0 1 1.25-1.25zM2.9 4.35l1.1 1.1 1.8-2.1M10.25 9h3a1.25 1.25 0 0 1 1.25 1.25v3a1.25 1.25 0 0 1-1.25 1.25h-3a1.25 1.25 0 0 1-1.25-1.25v-3a1.25 1.25 0 0 1 1.25-1.25zM10.4 11.85l1.1 1.1 1.8-2.1M4.25 7.75v4h3.5" },

@@ -12,6 +12,8 @@ import {
   WUPFormElement,
   WUPTextAreaControl,
   WUPTextRichControl,
+  WUPLevelControl,
+  WUPFileControl,
 } from "web-ui-pack";
 
 WUPFormElement.$use();
@@ -25,6 +27,8 @@ WUPSpinElement.$use();
 WUPSwitchControl.$use();
 WUPCheckControl.$use();
 WUPRadioControl.$use();
+WUPLevelControl.$use();
+WUPFileControl.$use();
 
 let ir = 10;
 const items = [
@@ -138,8 +142,10 @@ export default function ControlsView() {
         />
         <wup-date w-name="date" />
         <wup-time w-name="time" />
+        <wup-level w-name="level" />
         <wup-textarea w-name="textArea" />
         <wup-textrich w-name="textRich" />
+        <wup-file w-name="file" />
         <button type="submit">Submit (see result into browser console)</button>
       </wup-form>
       <section>

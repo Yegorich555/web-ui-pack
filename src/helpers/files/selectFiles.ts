@@ -9,7 +9,7 @@ export interface ISelectFilesOptions {
   /** Allow to select several files at once
    * @defaultValue false */
   multiple?: boolean;
-  /** Max size of every file in bytes
+  /** Max size of every file in KBytes (1 KB = 1024 bytes)
    * @defaultValue `0` - no limit */
   maxSize?: number;
 }
@@ -90,11 +90,59 @@ type MimeGroup<T extends string> = T extends `${infer G}/${string}` ? `${G}/*` :
  * or a wildcard (`*`, `*`/`*`); the known ones are listed for autocompletion, any other string is allowed as well */
 export type SelectFilesAccept = KnownMime | MimeGroup<KnownMime> | `.${KnownExt}` | "*" | "*/*" | (string & {});
 
-interface IAccept {
+/** Parsed option {@link ISelectFilesOptions.accept}: see {@link parseAccept} */
+export interface IAccept {
   /** Normalized rules as they're pointed: for the attribute & messages */
   list: string[];
   /** Rules to match: extension `.pdf`, mime-group `image/` or mime-type `image/png` */
   rules: string[];
+}
+
+/** Returns normalized rules of option `accept` (see {@link ISelectFilesOptions.accept}): to check files via {@link checkFile};
+ * it's reused by FileControl
+ * @returns `null` when every file is allowed (empty list, `*` or `*`/`*`)
+ * @throws when option or some rule is invalid */
+export function parseAccept(accept: SelectFilesAccept[] | null | undefined): IAccept | null {
+  if (accept != null && !Array.isArray(accept)) {
+    throw new Error(`Invalid option accept: ${accept}. Expected an array`);
+  }
+  const list = (accept ?? []).map((r) => r.trim().toLowerCase()).filter((r) => r);
+  if (!list.length || list.some((r) => r === "*" || r === "*/*")) {
+    return null;
+  }
+  const bad = list.find((r) => !/^(\..+|[^/*\s]+\/[^/\s]+)$/.test(r));
+  if (bad) {
+    throw new Error(
+      `Invalid option accept: '${bad}'. Expected mime-type, mime-group or extension (image/png, image/*, .png)`
+    );
+  }
+  return { list, rules: list.map((r) => (r.endsWith("/*") ? r.slice(0, -1) : r)) };
+}
+
+/** Returns mime-type of the file by its extension (see {@link mimeByExt}) or `""` if extension is unknown */
+export function mimeOf(fileName: string): string {
+  return mimeByExt.get((/\.([^.]+)$/.exec(fileName.toLowerCase())?.[1] ?? "") as KnownExt) ?? "";
+}
+
+/** Returns the option which the file doesn't fit or `null` if the file is allowed; it's reused by FileControl
+ * @param accept parsed via {@link parseAccept}
+ * @param maxSize KBytes; `0` or `undefined` - no limit */
+export function checkFile(f: File, accept: IAccept | null, maxSize?: number): "accept" | "maxSize" | null {
+  if (accept) {
+    const name = f.name.toLowerCase();
+    const type = f.type.toLowerCase();
+    const extType = mimeOf(name);
+    const isAccepted = accept.rules.some((r) => {
+      if (r.startsWith(".")) {
+        return name.endsWith(r); // WARN: `type` is empty for an unknown extension, so a name is checked
+      }
+      return r.endsWith("/") ? type.startsWith(r) || extType.startsWith(r) : type === r || extType === r;
+    });
+    if (!isAccepted) {
+      return "accept";
+    }
+  }
+  return maxSize && f.size > maxSize * 1024 ? "maxSize" : null;
 }
 
 /** The call with the opened dialog.
@@ -126,22 +174,12 @@ function validate(call: IOpenedCall, files: File[] | null): void {
   const { accept, maxSize } = call;
   try {
     files.forEach((f) => {
-      if (accept) {
-        const name = f.name.toLowerCase();
-        const type = f.type.toLowerCase();
-        const extType = mimeByExt.get((/\.([^.]+)$/.exec(name)?.[1] ?? "") as KnownExt) ?? "";
-        const isAccepted = accept.rules.some((r) => {
-          if (r.startsWith(".")) {
-            return name.endsWith(r); // WARN: `type` is empty for an unknown extension, so a name is checked
-          }
-          return r.endsWith("/") ? type.startsWith(r) || extType.startsWith(r) : type === r || extType === r;
-        });
-        if (!isAccepted) {
-          throw new Error(`File '${f.name}' has invalid format. Expected: ${accept.list.join(", ")}`);
-        }
+      const err = checkFile(f, accept, maxSize);
+      if (err === "accept") {
+        throw new Error(`File '${f.name}' has invalid format. Expected: ${accept!.list.join(", ")}`);
       }
-      if (maxSize && f.size > maxSize) {
-        throw new Error(`File '${f.name}' is bigger than ${maxSize} bytes`);
+      if (err === "maxSize") {
+        throw new Error(`File '${f.name}' is bigger than ${maxSize} KB`);
       }
     });
     call.res(call.onSelect(files)); // a returned promise is adopted: its rejection rejects the result
@@ -180,7 +218,7 @@ function onDialogEvent(this: HTMLInputElement, e: Event): void {
  * go to the next call
  * @example
  * btn.onclick = async () => {
- *   const url = await selectFiles((files) => api.upload(files[0]), { accept: ["image/*"], maxSize: 10_000_000 });
+ *   const url = await selectFiles((files) => api.upload(files[0]), { accept: ["image/*"], maxSize: 10240 }); // 10 MB
  *   if (url === null) return; // cancelled by the user
  * } */
 export default function selectFiles<T extends {} | undefined | void>(
@@ -193,19 +231,11 @@ export default function selectFiles<T extends {} | undefined | void>(
     if (maxSize != null && !(maxSize >= 0)) {
       throw new Error(`selectFiles. Invalid option maxSize: ${maxSize}`);
     }
-    if (options.accept != null && !Array.isArray(options.accept)) {
-      throw new Error(`selectFiles. Invalid option accept: ${options.accept}. Expected an array`);
-    }
-    const list = (options.accept ?? []).map((r) => r.trim().toLowerCase()).filter((r) => r);
-    let accept: IAccept | null = null; // `null` - every file is allowed
-    if (list.length && !list.some((r) => r === "*" || r === "*/*")) {
-      const bad = list.find((r) => !/^(\..+|[^/*\s]+\/[^/\s]+)$/.test(r));
-      if (bad) {
-        throw new Error(
-          `selectFiles. Invalid option accept: '${bad}'. Expected mime-type, mime-group or extension (image/png, image/*, .png)`
-        );
-      }
-      accept = { list, rules: list.map((r) => (r.endsWith("/*") ? r.slice(0, -1) : r)) };
+    let accept: IAccept | null; // `null` - every file is allowed
+    try {
+      accept = parseAccept(options.accept);
+    } catch (err) {
+      throw new Error(`selectFiles. ${(err as Error).message}`);
     }
     const ua = navigator.userActivation as UserActivation | undefined; // it's missed in jsdom
     if (ua && !ua.isActive) {

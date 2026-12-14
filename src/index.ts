@@ -31,3 +31,4 @@ export { default as WUPDateControl } from "./controls/date";
 export { default as WUPTimeControl } from "./controls/time";
 export { default as WUPNumberControl } from "./controls/number";
 export { default as WUPLevelControl } from "./controls/level";
+export { default as WUPFileControl } from "./controls/file";
