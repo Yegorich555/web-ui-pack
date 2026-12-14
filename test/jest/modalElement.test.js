@@ -648,20 +648,12 @@ describe("modalElement", () => {
       .toMatchInlineSnapshot(`
       [
         "<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><div show="" class="wup-modal-fade"></div></wup-modal>",
-        "<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal>",
+        "<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal>",
       ]
     `);
-    expect(document.body.outerHTML).toMatchInlineSnapshot(`
-      "<body class="wup-modal-open"><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><div show="" class="wup-modal-fade"></div></wup-modal><div class="wup-modal-fade" show="" style="display: none;"></div><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal></body>"
-    `);
+    expect(document.body.outerHTML).toMatchInlineSnapshot(
+      `"<body class="wup-modal-open"><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><div show="" class="wup-modal-fade"></div></wup-modal><div class="wup-modal-fade" show="" style="display: none;"></div><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal></body>"`
+    );
     expect(spyThen).toBeCalledTimes(0);
 
     // m2 must be in center of parent
@@ -704,13 +696,9 @@ describe("modalElement", () => {
     await h.wait();
     expect(m2?.$isOpened).toBe(true);
     expect(m2.$options.placement).toBe("center"); // because centered relative to parent modal (event if placed outside)
-    expect(m2.outerHTML).toMatchInlineSnapshot(`
-      "<wup-modal class="mcf" open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal>"
-    `);
+    expect(m2.outerHTML).toMatchInlineSnapshot(
+      `"<wup-modal class="mcf" open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 480px 0px 0px 320px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal>"`
+    );
     m2.$close();
     await h.wait();
 
@@ -779,13 +767,9 @@ describe("modalElement", () => {
     await h.wait();
     expect(m2?.$isOpened).toBe(true);
     expect(m2.$options.placement).toBe("center");
-    expect(m2.outerHTML).toMatchInlineSnapshot(`
-      "<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal>"
-    `);
+    expect(m2.outerHTML).toMatchInlineSnapshot(
+      `"<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID"></h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal>"`
+    );
     m2.$close();
     await h.wait();
   });
@@ -822,11 +806,7 @@ describe("modalElement", () => {
               </wup-form>
             <div show="" class="wup-modal-fade"></div></wup-modal>",
         "<wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 0px 0px 0px 0px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID">You have unsaved changes.
-      Would you like to skip it?</h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal>",
+      Would you like to skip it?</h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal>",
       ]
     `);
     await h.userPressKey(m2, { key: "Escape" }); // close by Escape
@@ -896,11 +876,7 @@ describe("modalElement", () => {
       "<body class="wup-modal-open"><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button>
             <h2 id="sID">..</h2>
             <button w-confirm="Really close?" data-close="modal" id="testBtn">try</button>
-          <div show="" class="wup-modal-fade"></div></wup-modal><div class="wup-modal-fade" show="" style="display: none;"></div><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 0px 0px 0px 0px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID">Really close?</h2>
-      <footer>
-        <button type="button" data-close="modal">Cancel</button>
-        <button type="button" data-close="confirm">Confirm</button>
-      </footer></wup-modal></body>"
+          <div show="" class="wup-modal-fade"></div></wup-modal><div class="wup-modal-fade" show="" style="display: none;"></div><wup-modal open="" tabindex="-1" aria-modal="true" aria-labelledby="sID" w-placement="center" style="margin: 0px 0px 0px 0px;" show=""><button type="button" aria-label="close" wup-icon="" close="" data-close="modal"></button><h2 id="sID">Really close?</h2><footer><button type="button" data-close="modal">Cancel</button><button type="button" data-close="confirm">Confirm</button></footer></wup-modal></body>"
     `);
     // close on confirmModal btnClose
     await h.userClick(m2.querySelector("[data-close=modal]"));

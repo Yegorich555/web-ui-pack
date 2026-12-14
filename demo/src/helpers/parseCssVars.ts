@@ -75,11 +75,6 @@ export function parseReusedVars(usedVars: CssVar[]): Set<string> {
   return reusedVars;
 }
 
-interface Options {
-  /** Skip duplicates kind of --ctrl-icon: var(--ctrl-label); --ctrl-icon: var(--ctrl-err); */
-  isDistinct?: boolean;
-}
-
 /** Returns all css-vars thar used by pointed element */
 export default function getUsedCssVars(scanEl: WUPBaseElement<any>): { own: CssVar[]; common: CssVar[] } {
   const allProto = WUPBaseElement.findAllProtos(scanEl, []);
@@ -109,27 +104,4 @@ export default function getUsedCssVars(scanEl: WUPBaseElement<any>): { own: CssV
     common.push(...getOwnStyles(p));
   });
   return { own, common };
-}
-
-/** Returns all css-vars thar used by pointed element */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function getUsedCssVarsOld(scanEl: WUPBaseElement<any>, opts?: Options): CssVar[] {
-  const styleEl = (scanEl.constructor as typeof WUPBaseElement).$refStyle!;
-  const str = styleEl.textContent!;
-  const usedSet = parseUsedCssVars(str, scanEl.tagName);
-  const allVars = parseCssVars(str);
-
-  const usedVars = allVars.filter(
-    (v) => usedSet.has(v.name) && v.tagName === scanEl.tagName /* || v.tagName === ":root" || v.tagName === "body" */
-  );
-
-  const reusedVars = parseReusedVars(usedVars);
-
-  let allUsedVars = allVars.filter((v) => usedSet.has(v.name) || reusedVars.has(v.name));
-  if (opts?.isDistinct) {
-    allUsedVars = allUsedVars.filter((v) => !v.isDuplicate);
-  }
-
-  allUsedVars.sort((a, b) => a.name.localeCompare(b.name));
-  return allUsedVars;
 }

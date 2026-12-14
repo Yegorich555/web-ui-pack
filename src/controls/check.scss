@@ -25,7 +25,7 @@ $wup-check-mixins-only: false !default;
 @if not $wup-check-mixins-only {
   :root {
     --ctrl-check-off-bg: #fff;
-    --ctrl-check-on-bg: #00778d;
+    --ctrl-check-on-bg: var(--ctrl-selected);
     --ctrl-check-on: #fff;
     --ctrl-check-border-r: 3px;
     --ctrl-check-shadow: #0003;

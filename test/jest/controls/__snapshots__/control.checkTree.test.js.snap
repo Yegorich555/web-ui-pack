@@ -864,7 +864,7 @@ exports[`control.checkTree common tests render + styles 2`] = `
   --ctrl-padding: 1.5em 1em 0.5em 1em;
   --ctrl-focus: var(--base-focus);
   --ctrl-focus-label: var(--ctrl-focus);
-  --ctrl-selected: var(--ctrl-focus);
+  --ctrl-selected: #00a0b8;
   --ctrl-label: #5e5e5e;
   --ctrl-icon: var(--ctrl-label);
   --ctrl-icon-size: 1em;
@@ -893,7 +893,7 @@ exports[`control.checkTree common tests render + styles 2`] = `
   --ctrl-switch-on: #fff;
   --ctrl-switch-off: #fff;
   --ctrl-switch-off-bg: #9f9f9f;
-  --ctrl-switch-on-bg: #00778d;
+  --ctrl-switch-on-bg: var(--ctrl-selected);
   --ctrl-switch-shadow: #0003;
   --ctrl-switch-h: var(--ctrl-icon-size);
   --ctrl-switch-w: calc(var(--ctrl-icon-size) * 2.8);
@@ -907,7 +907,7 @@ exports[`control.checkTree common tests render + styles 2`] = `
 }
   :root {
   --ctrl-check-off-bg: #fff;
-  --ctrl-check-on-bg: #00778d;
+  --ctrl-check-on-bg: var(--ctrl-selected);
   --ctrl-check-on: #fff;
   --ctrl-check-border-r: 3px;
   --ctrl-check-shadow: #0003;

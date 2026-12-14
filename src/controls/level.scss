@@ -1,0 +1,268 @@
+@import "../styles";
+
+:root {
+  --ctrl-level-padding: 1em;
+  --ctrl-level: var(--ctrl-selected);
+  --ctrl-level-bg: #ececec;
+  --ctrl-level-off: #ececec66; // restricted part of bar: options min, max
+  --ctrl-level-h: 0.4em;
+  --ctrl-level-length: 10em; // length of vertical bar: option isVertical
+  --ctrl-level-thumb: 1.1em;
+  --ctrl-level-thumb-bg: var(--ctrl-level);
+  --ctrl-level-halo: #0001;
+  --ctrl-level-mark: #0004; // tick marks: option step as marks
+  --ctrl-level-mark-on: #fffc; // tick marks inside the filled part
+
+  [wupdark] {
+    // redeclared: otherwise values computed on :root are inherited (with light --ctrl-selected)
+    --ctrl-level: var(--ctrl-selected);
+    --ctrl-level-thumb-bg: var(--ctrl-level);
+    --ctrl-level-bg: #ffffff26;
+    --ctrl-level-off: #ffffff0d;
+    --ctrl-level-halo: #fff2;
+    --ctrl-level-mark: #fff6;
+    --ctrl-level-mark-on: #0008;
+  }
+}
+
+:host {
+  --thumb: var(--ctrl-level-thumb);
+  // between track & text of mark: thumb doesn't overlap text
+  --mark-gap: calc((var(--thumb) - var(--ctrl-level-h)) / 2 + 0.25em);
+
+  // the whole label is interactive: pointer is handled via js
+  // WARN: own elements only (`> label`): not number control in popup (option bubble)
+  > label {
+    flex-wrap: wrap;
+    gap: 0.75em 0.5em;
+    padding: var(--ctrl-level-padding);
+    user-select: none; // otherwise long-press on text selects it (touch devices)
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+    touch-action: pan-y pinch-zoom; // otherwise browser scrolls page during the dragging
+  }
+
+  > label > strong {
+    flex: 1;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    font-weight: normal;
+  }
+
+  &[required] > label > strong:after {
+    content: "*";
+    font-size: larger;
+    font-weight: bolder;
+    line-height: 0;
+  }
+
+  > label > [value] {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  // WARN: logical properties are used inside the track: it has vertical writing-mode for [w-isvertical]
+  [track] {
+    position: relative;
+    display: block;
+    flex: 1 1 100%; // always new line
+    block-size: var(--ctrl-level-h);
+    border-radius: 999px;
+    --dir: right; // the same as fill & input[type=range]: from inline-start
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+    background: linear-gradient(
+      to var(--dir),
+      var(--ctrl-level-off) var(--min, 0%),
+      var(--ctrl-level-bg) var(--min, 0%) var(--max, 100%),
+      var(--ctrl-level-off) var(--max, 100%)
+    );
+  }
+
+  &:dir(rtl) [track] {
+    --dir: left;
+  }
+
+  &[w-isvertical] {
+    > label {
+      flex-direction: column;
+      /* stylelint-disable-next-line plugin/no-unsupported-browser-features */
+      touch-action: pan-x pinch-zoom;
+    }
+
+    > label > strong {
+      flex: none;
+      max-width: 100%;
+    }
+
+    > label > [value] {
+      margin: 0;
+    }
+
+    [track] {
+      flex: none;
+      inline-size: var(--ctrl-level-length);
+      writing-mode: vertical-lr;
+      direction: rtl; // from bottom to top (input[type=range] also)
+      --dir: top;
+    }
+  }
+
+  // input is transparent over the track: only for keyboard & screen-readers (pointer is handled by label via js)
+  // span[role] for option type progressbar/meter
+  [track] > input,
+  [track] > [role] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // filled part: from `from` to value OR between the first & the last thumbs (option thumbs)
+  [fill] {
+    position: absolute;
+    inset-block-start: 0; // inset-inline-start is set via js
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--ctrl-level);
+  }
+
+  // option step as marks: over the track without rounded ends (otherwise dots at the ends are outside)
+  [marks] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--ctrl-level-h) / 2);
+  }
+
+  // zero-size anchor at the position: dot & text are centered on it (overflow both sides)
+  [mark] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--pos); // it's set via js
+    inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mark-gap);
+    white-space: nowrap;
+    line-height: 1.2;
+
+    // dot in the middle of track
+    &:before {
+      content: "";
+      flex: none;
+      --s: calc(var(--ctrl-level-h) / 2);
+      width: var(--s);
+      height: var(--s);
+      margin-block: calc(var(--s) / 2);
+      border-radius: 50%;
+      background: var(--ctrl-level-mark);
+    }
+
+    &[on]:before {
+      background: var(--ctrl-level-mark-on);
+    }
+
+    // restricted by options min, max
+    &[off] {
+      opacity: 0.4;
+    }
+  }
+
+  // option isVertical: horizontal text on the right side
+  // own writing-mode => physical insets (logical ones follow own writing-mode, not track's one)
+  &[w-isvertical] [mark] {
+    writing-mode: horizontal-tb;
+    direction: ltr; // dot next to track, text after it
+    inset: auto auto var(--pos) 0;
+    flex-direction: row;
+    inline-size: auto;
+    block-size: 0;
+
+    &:before {
+      margin-block: 0;
+      margin-inline: calc(var(--s) / 2);
+    }
+  }
+
+  // space for text of marks: gap + line-height
+  [track]:has([mark]:not(:empty)) {
+    margin-block-end: calc(var(--mark-gap) + 1.2em);
+  }
+
+  // per value (option thumbs); positions are set via js (+ css-vars --p1, --p2... on [track])
+  [thumb] {
+    position: absolute;
+    inset-block-start: calc(50% - var(--thumb) / 2); // inset-inline-start is set via js
+    margin-inline-start: calc(var(--thumb) / -2); // centered at the position
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    background: var(--ctrl-level-thumb-bg);
+  }
+
+  // [active] - thumb that user changes: focused/dragged one
+  &:focus-within [thumb][active] {
+    box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    // the whole label is interactive: single thumb is highlighted on hover of label; several ones (option thumbs) on own hover
+    > label:hover [thumb]:hover,
+    > label:hover [track]:not(:has([thumb] + [thumb])) > [thumb] {
+      box-shadow: 0 0 0 0.5em var(--ctrl-level-halo);
+    }
+  }
+
+  &[readonly],
+  [readonly] &,
+  &[w-type] {
+    cursor: initial;
+
+    [thumb] {
+      display: none;
+    }
+  }
+
+  // not during the dragging: otherwise thumb is behind of pointer
+  @media not all and (prefers-reduced-motion) {
+    &:not([dragging]) [fill] {
+      transition: inline-size var(--anim), inset-inline-start var(--anim);
+    }
+
+    &:not([dragging]) [thumb] {
+      transition: inset-inline-start var(--anim);
+    }
+  }
+
+  // option bubble: popup over the thumb
+  > wup-popup {
+    white-space: nowrap;
+  }
+
+  // option bubble "edit": popup is the number control itself (no own paddings & corners)
+  > wup-popup:has(> wup-num) {
+    padding: 0;
+    border-radius: var(--ctrl-border-radius);
+    overflow: visible; // otherwise box-shadow of control (border, focus, invalid) is hidden
+  }
+
+  > wup-popup > wup-num {
+    --ctrl-padding: 0.5em 0.75em;
+    width: 6em;
+    margin: 0;
+
+    // label is visible on this control
+    /* stylelint-disable-next-line no-descending-specificity */
+    strong {
+      @include wup-hidden;
+    }
+
+    // otherwise text is wrapped: popup is limited by narrow parent (transformed popup is containing block)
+    > [error] {
+      white-space: nowrap;
+    }
+  }
+}

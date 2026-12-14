@@ -144,7 +144,7 @@ export default function CheckTreeControlView() {
       ]}
     >
       <wup-form
-        className={styles.form}
+        class={styles.form}
         ref={(el) => {
           if (el) {
             el.$onSubmit = (e) => console.warn("submitted model", e.detail.model);

@@ -1061,7 +1061,7 @@ exports[`control.calendar common tests render + styles 2`] = `
   --ctrl-padding: 1.5em 1em 0.5em 1em;
   --ctrl-focus: var(--base-focus);
   --ctrl-focus-label: var(--ctrl-focus);
-  --ctrl-selected: var(--ctrl-focus);
+  --ctrl-selected: #00a0b8;
   --ctrl-label: #5e5e5e;
   --ctrl-icon: var(--ctrl-label);
   --ctrl-icon-size: 1em;
@@ -1086,8 +1086,8 @@ exports[`control.calendar common tests render + styles 2`] = `
   --ctrl-err-valid: #54d754;
 }
   :root {
-  --ctrl-clr-selected: #fff;
-  --ctrl-clr-selected-bg: #007e95;
+  --ctrl-clr-selected: var(--ctrl-bg);
+  --ctrl-clr-selected-bg: var(--ctrl-selected);
   --ctrl-clr-range-bg: color-mix(in srgb, var(--ctrl-clr-selected-bg) 30%, transparent);
   --ctrl-clr-w: 17em;
   --ctrl-clr-cell-gap: 0px;

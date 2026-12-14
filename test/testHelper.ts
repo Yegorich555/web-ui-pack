@@ -163,8 +163,8 @@ export function baseTestComponent(createFunction: () => any, opts: BaseTestOptio
             if (def == null) {
               return false;
             }
+            // functions are shared by reference: they can't be changed via options
             switch (typeof def) {
-              case "function":
               case "object":
                 if (obj.$options[k as string] === def && !(def instanceof HTMLElement)) {
                   return true;

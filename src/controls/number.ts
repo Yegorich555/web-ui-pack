@@ -389,7 +389,7 @@ export default class WUPNumberControl<
     r.push(
       onScroll(
         this, //
-        (v) => this.gotIncrement(-1 * v),
+        (v, e) => this.gotIncrement(-1 * v, e),
         { skip: () => this.$isReadOnly || this.$isDisabled }
       )
     ); // allow inc/dec via scroll/swipe
@@ -400,36 +400,21 @@ export default class WUPNumberControl<
         "keyup",
         (e) => {
           if (!e.altKey) {
-            delete this._isAltDown;
             e.key === "Alt" && this._wasInc && e.preventDefault(); // otherwise focus moves to browser
             delete this._wasInc;
           }
-          if (!e.shiftKey) delete this._isShiftDown;
-          if (!e.ctrlKey) delete this._isCtrlDown;
         },
         { passive: false }
       )
     );
-    r.push(() => {
-      delete this._wasInc;
-      delete this._isAltDown;
-      delete this._isShiftDown;
-      delete this._isCtrlDown;
-    });
+    r.push(() => delete this._wasInc);
     return r;
   }
 
   /** To prevent focus to browser panel by Alt key */
   _wasInc?: boolean;
-  _isAltDown?: true;
-  _isShiftDown?: true;
-  _isCtrlDown?: true;
   protected override gotKeyDown(e: KeyboardEvent): void {
     super.gotKeyDown(e);
-
-    if (e.altKey) this._isAltDown = true;
-    if (e.shiftKey) this._isShiftDown = true;
-    if (e.ctrlKey) this._isCtrlDown = true;
 
     let v = 0;
     switch (e.key) {
@@ -444,24 +429,25 @@ export default class WUPNumberControl<
     }
     if (v) {
       e.preventDefault();
-      this.gotIncrement(v);
+      this.gotIncrement(v, e);
     }
   }
 
-  /** Called when user tries to increment/decrement value (via ArrowKeys/Mouse/Swipe) */
-  protected gotIncrement(dval: number): void {
+  /** Called when user tries to increment/decrement value (via ArrowKeys/Mouse/Swipe)
+   * @param e modifiers change the increment: Alt => 0.1 (if decimals allowed), Shift => 10, Ctrl => 100 */
+  protected gotIncrement(dval: number, e: KeyboardEvent | WheelEvent | TouchEvent): void {
     this._wasInc = true;
-    if (this._isAltDown) {
+    if (e.altKey) {
       dval *= 0.1;
       if (this.$format.maxDecimal < 1) {
         return; // don't allow decimal increment
       }
-    } else if (this._isShiftDown) dval *= 10;
-    else if (this._isCtrlDown) dval *= 100;
+    } else if (e.shiftKey) dval *= 10;
+    else if (e.ctrlKey) dval *= 100;
 
     const tv = this.$refInput.value;
     const v = (tv && this.#ctr.$parse(tv, this.$format)) || 0;
-    const hasFloat = this._isAltDown || v % 1 !== 0;
+    const hasFloat = e.altKey || v % 1 !== 0;
     const next = hasFloat ? mathFixFP(v + dval) : v + dval;
 
     const el = this.$refInput;

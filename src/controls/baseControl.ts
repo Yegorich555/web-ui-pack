@@ -242,7 +242,7 @@ declare global {
 const storageSyncMap = new Map<string, Set<WUPBaseControl>>();
 
 /** Adds/removes id in `aria-describedby`: other descriptions of element are kept */
-function toggleDescribedBy(el: Element, id: string, isAdd: boolean): void {
+export function toggleDescribedBy(el: Element, id: string, isAdd: boolean): void {
   const ids = (el.getAttribute("aria-describedby") ?? "").split(" ").filter((s) => s && s !== id);
   isAdd && ids.push(id);
   ids.length ? el.setAttribute("aria-describedby", ids.join(" ")) : el.removeAttribute("aria-describedby");
@@ -474,7 +474,7 @@ export default abstract class WUPBaseControl<
     }
   }
 
-  /** Announce text by screenReaders if element is focused */
+  /** Announce text by screenReaders if element is focused (via focused element inside control OR $refInput) */
   $ariaSpeak(text: string, delayMs = 100): void {
     // don't use speechSynthesis because it's announce despite on screen-reader settings - can be disabled
     // text && speechSynthesis && speechSynthesis.speak(new SpeechSynthesisUtterance(text)); // watchfix: https://stackoverflow.com/questions/72907960/web-accessibility-window-speechsynthesis-vs-role-alert
@@ -483,7 +483,9 @@ export default abstract class WUPBaseControl<
     el.setAttribute("aria-atomic", true);
     el.className = this.#ctr.classNameHidden;
     el.id = this.#ctr.$uniqueId;
-    const i = this.$refInput;
+    // several inputs (ex. level with several thumbs): screen-readers announce description of focused one
+    const a = document.activeElement;
+    const i = a && a !== this && this.contains(a) ? a : this.$refInput;
     toggleDescribedBy(i, el.id, true);
     this.appendChild(el);
     setTimeout(() => (el.textContent = text), delayMs); // otherwise reader doesn't announce section

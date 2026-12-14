@@ -739,7 +739,8 @@ export default class WUPTextRichControl<
       },
     },
     btnClear: {}, // label is $ariaClear or $ariaRestore
-  };
+    // Partial: custom tools of augmented ToolValues are added by consumers (demo compiles src with its own tools)
+  } satisfies Partial<WUP.TextRich.Tools> as unknown as WUP.TextRich.Tools;
 
   /** Default options - applied to every element. Change it to configure default behavior */
   static $defaults: WUP.TextRich.Options = inheritDefaults(WUPTextAreaControl.$defaults, {
