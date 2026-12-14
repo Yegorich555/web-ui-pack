@@ -3,32 +3,43 @@ import { checkFile, IAccept, mimeByExt, mimeOf, parseAccept, SelectFilesAccept }
 import localeInfo from "../objects/localeInfo";
 import { useTooltipOnce } from "../popup/popupTooltip";
 import WUPSpinElement from "../spinElement";
-import WUPBaseControl, { SetValueReasons, toggleDescribedBy } from "./baseControl";
+import WUPBaseControl, { SetValueReasons, toggleDescribedBy, ValidateFromCases } from "./baseControl";
 
 const tagName = "wup-file";
 declare global {
   namespace WUP.File {
     interface UploadDetails {
-      /** File selected by user: it fits $options.accept & maxSize */
+      /** File selected by user: it fits $options.accept & validations (maxSize etc.) */
       file: File;
       /** Point a promise that uploads the file & returns its url: it's applied to $value (otherwise $value is File);
        * the same as returning the promise from `$onUpload` */
       waitFor?: Promise<string> | string;
     }
     interface EventMap extends WUP.BaseControl.EventMap {
-      /** Fires when user selects a file (by dialog, drag & drop or paste) that fits $options.accept & maxSize;
+      /** Fires when user selects a file (by dialog, drag & drop or paste) that fits $options.accept & validations (maxSize etc.);
        * * upload the file & return url from `$onUpload` OR point it to `e.detail.waitFor`: $value is url (string) then,
        *   otherwise $value is File
        * * control is pending meanwhile (spinner over the preview of selected file)
        * * a newer file, clearing (Esc / button) OR $value set via API cancel uploading: the result is ignored
-       * * on reject $value isn't changed & error message is shown (see `WUPFileControl.goDecline`)
+       * * on reject $value isn't changed & error message `Upload failed` is shown (see `WUPFileControl.goDecline`)
        * * call `e.preventDefault()` to decline the file: $value isn't changed
        * * event bubbles: so it's possible to upload files of every control inside the form via single listener */
       $upload: CustomEvent<UploadDetails>;
     }
-    interface ValidityMap extends WUP.BaseControl.ValidityMap {}
-    /** Reason why the file selected by user is declined (see `WUPFileControl.goDecline`) */
-    type DeclineReason = "accept" | "maxSize" | "multiple" | "upload";
+    /** Rules accept & multiple are enabled according to options (see `WUPFileControl.validations`);
+     * file selected by user that doesn't fit rules accept, maxSize & multiple is declined with their message ($value isn't changed) */
+    interface ValidityMap extends WUP.BaseControl.ValidityMap {
+      /** If file doesn't fit pointed rules shows message `File format isn't supported. Expected: {x}`; url isn't checked
+       * (it can be without extension); enabled by $options.accept */
+      accept: SelectFilesAccept[];
+      /** If file is bigger than pointed KBytes (1 KB = 1024 bytes) shows message `Max file size is {x}`; size of url is unknown;
+       * it's shown in the default hint (see $options.hint)
+       * @example
+       * validations: { maxSize: 10 * 1024 }, // 10 MB */
+      maxSize: number;
+      /** `false` - if several files are selected (drag & drop, paste) shows message `Only one file is allowed`; enabled always */
+      multiple: boolean;
+    }
     interface NewOptions {
       /** Allowed files: mime-types (`image/png`), mime-groups (`image/*`) &/or extensions (`.pdf`) the same as helper `selectFiles`
        * * the browser-dialog shows only them, but user is able to pick `All files` there: so selected, dropped & pasted files are checked
@@ -38,11 +49,6 @@ declare global {
        * accept: ["image/*", ".pdf"],
        * @defaultValue [] - every file is allowed */
       accept: SelectFilesAccept[];
-      /** Max size of file in KBytes (1 KB = 1024 bytes): bigger file is declined with error message ($value isn't changed); it's shown in the hint
-       * @example
-       * maxSize: 10 * 1024, // 10 MB
-       * @defaultValue 0 - no limit */
-      maxSize: number;
       /** Text in the middle of control when value is empty; part in square brackets is the link (attr [browse])
        * * function is called on options changes
        * @example
@@ -50,12 +56,12 @@ declare global {
        * placeholder: (control) => (control.$isReadOnly ? "No file" : "Drop your file here, or [browse]"),
        * @defaultValue `"Drop your file here, or [browse]"` */
       placeholder: string | ((control: WUPFileControl<any>) => string);
-      /** Text under the placeholder: allowed files & max size by default
+      /** Text under the placeholder: allowed files & max size (see validations.maxSize) by default
        * * function is called on options changes
        * @example
        * hint: "Only photos up to 5 MB",
        * hint: "", // hide it
-       * @defaultValue `"Supports: PNG, JPG · Max size: 10 MB"` - based on options accept & maxSize (empty if they aren't pointed) */
+       * @defaultValue `"Supports: PNG, JPG · Max size: 10 MB"` - based on $options.accept & validations.maxSize (empty if they aren't pointed) */
       hint: string | ((control: WUPFileControl<any>) => string);
     }
     interface Options<T = File | string, VM = ValidityMap> extends WUP.BaseControl.Options<T, VM>, NewOptions {}
@@ -64,14 +70,11 @@ declare global {
        * @example "image/*, .pdf"
        * @defaultValue "" - every file is allowed */
       "w-accept"?: string;
-      /** Max size of file in KBytes (1 KB = 1024 bytes)
-       * @defaultValue 0 - no limit */
-      "w-maxSize"?: number;
       /** Text in the middle of control when value is empty; part in square brackets is the link
        * @defaultValue "Drop your file here, or [browse]" */
       "w-placeholder"?: string;
       /** Text under the placeholder; empty string hides it
-       * @defaultValue "Supports: PNG, JPG · Max size: 10 MB" - based on options accept & maxSize */
+       * @defaultValue "Supports: PNG, JPG · Max size: 10 MB" - based on option accept & validations.maxSize */
       "w-hint"?: string;
       /** Url of default file */
       "w-initValue"?: string;
@@ -115,14 +118,14 @@ declare module "preact/jsx-runtime" {
   const el = document.createElement("wup-file");
   el.$options.name = "avatar";
   el.$options.accept = ["image/*"];
-  el.$options.maxSize = 5 * 1024; // 5 MB
+  el.$options.validations = { maxSize: 5 * 1024 }; // 5 MB
   el.$onUpload = async (e) => (await api.upload(e.detail.file)).url; // $value is url; otherwise $value is File
   el.$initValue = "https://example.com/avatar.png";
   const form = document.body.appendChild(document.createElement("wup-form"));
   form.appendChild(el);
   // or HTML
   <wup-form>
-    <wup-file w-name="avatar" w-accept="image/*" w-maxsize="5120" w-initvalue="https://example.com/avatar.png"/>
+    <wup-file w-name="avatar" w-accept="image/*" w-initvalue="https://example.com/avatar.png"/>
   </wup-form>;
  * @tutorial innerHTML @example
  * <label>
@@ -191,16 +194,33 @@ export default class WUPFileControl<
   }
 
   static $defaults: WUP.File.Options = inheritDefaults(WUPBaseControl.$defaults, {
-    validationRules: inheritDefaults(WUPBaseControl.$defaults.validationRules, {}),
+    validationRules: inheritDefaults(WUPBaseControl.$defaults.validationRules, {
+      // value can be url: it isn't checked; array of files: for rule `multiple` only
+      // `false` OR empty disables rule
+      accept: (v, setV, c) =>
+        Array.isArray(setV) &&
+        !!setV.length &&
+        (v === undefined || (v instanceof File && checkFile(v, parseAccept(setV)) === "accept")) &&
+        __wupln(`File format isn't supported. Expected: ${(c as WUPFileControl).getAcceptText(setV)}`, "validation"),
+      maxSize: (v, setV, c) =>
+        setV > 0 &&
+        (v === undefined || (v instanceof File && checkFile(v, null, setV) === "maxSize")) &&
+        __wupln(`Max file size is ${(c.constructor as typeof WUPFileControl).$formatSize(setV * 1024)}`, "validation"),
+      multiple: (v, setV) =>
+        !setV &&
+        (v === undefined || (Array.isArray(v) && v.length > 1)) &&
+        __wupln("Only one file is allowed", "validation"),
+    }),
     accept: [],
-    maxSize: 0,
     placeholder: "Drop your file here or [browse]",
     hint: (c) => {
-      const { maxSize } = c._opts;
+      const { maxSize } = (c.validations ?? {}) as Partial<WUP.File.ValidityMap>;
       const acc = c.getAcceptText();
       const arr: string[] = [];
       acc && arr.push(`Supports: ${acc}`);
-      maxSize && arr.push(`Max size: ${(c.constructor as typeof WUPFileControl).$formatSize(maxSize * 1024)}`);
+      typeof maxSize === "number" &&
+        maxSize > 0 &&
+        arr.push(`Max size: ${(c.constructor as typeof WUPFileControl).$formatSize(maxSize * 1024)}`);
       return arr.join(" · ");
     },
   });
@@ -223,7 +243,7 @@ export default class WUPFileControl<
     return !!this._pending;
   }
 
-  /** Fires when user selects a file that fits $options.accept & maxSize: return promise with url to upload the file
+  /** Fires when user selects a file that fits $options.accept & validations (maxSize etc.): return promise with url to upload the file
    * ($value is url then; otherwise $value is File); see details in {@link WUP.File.EventMap.$upload}
    * @example
    * el.$onUpload = async (e) => (await api.upload(e.detail.file)).url; */
@@ -301,15 +321,34 @@ export default class WUPFileControl<
     return r;
   }
 
-  /** Called when user selects files via browser-dialog, drag & drop or paste: checks the file according to $options.accept & maxSize
-   *  & fires event `$upload` (see goUpload); not allowed file is declined with error message */
+  /** Called when user selects files via browser-dialog, drag & drop or paste: checks them by validation rules
+   *  accept, maxSize & multiple & fires event `$upload` (see goUpload); not allowed file is declined with message of the rule */
   protected gotFiles(files: File[]): void {
     const f = files[0];
     if (!f) {
       return; // dialog is closed without selecting (some browsers fire `change` instead of `cancel`)
     }
-    const err = files.length > 1 ? "multiple" : checkFile(f, this._accept, this._opts.maxSize);
-    err ? this.goDecline(err, f) : this.goUpload(f);
+    const v = (files.length > 1 ? files : f) as unknown as ValueType;
+    const rules = this.validationsRules;
+    for (let k = 0; k < rules.length; ++k) {
+      const r = rules[k];
+      const err =
+        (r.name === "accept" || r.name === "maxSize" || r.name === "multiple") && r(v, ValidateFromCases.onChange);
+      if (err) {
+        this.goDecline(err);
+        return;
+      }
+    }
+    this.goUpload(f);
+  }
+
+  /** Returns validations enabled by user & defaults + rules accept & multiple enabled according to options
+   *  (rule pointed by user isn't replaced: point `false` to disable it) */
+  protected override get validations(): WUP.BaseControl.Options["validations"] | undefined {
+    const r = { ...super.validations } as Partial<Record<keyof WUP.File.ValidityMap, unknown>>;
+    this._accept && (r.accept ??= this._opts.accept);
+    r.multiple ??= false;
+    return r as WUP.BaseControl.Options["validations"];
   }
 
   /** File selected by user that is uploading (see event `$upload`) */
@@ -319,12 +358,12 @@ export default class WUPFileControl<
   /** Called when user selects allowed file: fires event `$upload` & applies url returned by `$onUpload` OR `e.detail.waitFor`
    * to $value (File if nothing is returned); the result is ignored if uploading is cancelled (see event `$upload`) */
   protected async goUpload(f: File): Promise<void> {
-    let r: unknown;
+    let r: WUP.File.UploadDetails["waitFor"];
     const orig = this.$onUpload;
     if (orig) {
       // hook on callback: otherwise returned promise isn't available (the same as form.$onSubmit)
       this.$onUpload = (ev) => {
-        r = orig.call(this, ev);
+        r = orig.call(this, ev) as typeof r; // void => undefined
         this.$onUpload = orig; // rollback to prev
       };
     }
@@ -348,11 +387,11 @@ export default class WUPFileControl<
     this.renderPreview(f);
     let url: string;
     try {
-      url = (await w) as string;
+      url = await w;
     } catch (err) {
       if (this._pending === f) {
         this.stopUpload();
-        this.goDecline("upload", f, err);
+        this.goDecline(__wupln("Upload failed", "validation"), err);
       }
       return;
     }
@@ -390,34 +429,27 @@ export default class WUPFileControl<
     }
   }
 
-  /** Called when the file selected by user is declined: shows error message till the next validation (ex. on focus out)
-   * @param reason option that the file doesn't fit; `multiple` - several files are dropped/pasted, `upload` - uploading is failed (see event `$upload`)
-   * @param err reason of failed uploading */
-  protected goDecline(reason: WUP.File.DeclineReason, file: File, err?: unknown): void {
-    let msg: string;
-    switch (reason) {
-      case "accept":
-        msg = __wupln(`File format isn't supported. Expected: ${this.getAcceptText()}`, "validation");
-        break;
-      case "maxSize":
-        msg = __wupln(`Max file size is ${this.#ctr.$formatSize(this._opts.maxSize * 1024)}`, "validation");
-        break;
-      case "multiple":
-        msg = __wupln("Only one file is allowed", "validation");
-        break;
-      default:
-        msg = __wupln("Upload failed", "validation");
-        this.throwError(err, { file }, true); // console only: developer can see the reason
-        break;
-    }
+  /** Called when the file selected by user is declined (see gotFiles) OR uploading is failed (see event `$upload`):
+   *  shows error message till the next validation (ex. on focus out)
+   * @param msg message of validation rule OR `Upload failed`
+   * @param err reason of failed uploading: it's logged to console */
+  protected goDecline(msg: string, err?: unknown): void {
+    err !== undefined && this.throwError(err, undefined, true); // console only: developer can see the reason
     this.goShowError(msg, this.$refInput);
   }
 
-  /** Returns text of allowed files (see $options.accept): extensions in upper case `PNG, JPG, JPEG`
-   *  (mime-type is replaced by its known extensions), mime-groups as is `image/*`; empty string if every file is allowed */
-  protected getAcceptText(): string {
+  /** Returns text of allowed files: extensions in upper case `PNG, JPG, JPEG` (mime-type is replaced by its known extensions),
+   *  mime-groups as is `image/*`; empty string if every file is allowed
+   * @param accept rules; $options.accept by default */
+  protected getAcceptText(accept: SelectFilesAccept[] = this._opts.accept): string {
     const arr: string[] = [];
-    this._accept?.list.forEach((r) => {
+    let list: string[] = [];
+    try {
+      list = parseAccept(accept)?.list ?? [];
+    } catch {
+      // invalid rules are reported on options changes
+    }
+    list.forEach((r) => {
       if (r.startsWith(".")) {
         arr.push(r.substring(1).toUpperCase());
       } else if (r.endsWith("/*")) {

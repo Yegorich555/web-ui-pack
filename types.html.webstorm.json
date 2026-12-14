@@ -601,16 +601,12 @@
               }
             },
             {
-              "name": "w-maxsize",
-              "description": "Max size of file in KBytes (1 KB = 1024 bytes): bigger file is declined with error message @defaultValue 0 - no limit"
-            },
-            {
               "name": "w-placeholder",
               "description": "Text in the middle of control when value is empty; part in square brackets is the link @defaultValue `Drop your file here, or [browse]`"
             },
             {
               "name": "w-hint",
-              "description": "Text under the placeholder; empty string hides it @defaultValue `Supports: PNG, JPG · Max size: 10 MB` - based on options accept & maxSize"
+              "description": "Text under the placeholder; empty string hides it @defaultValue `Supports: PNG, JPG · Max size: 10 MB` - based on option accept & validations.maxSize"
             },
             {
               "name": "w-initvalue",
