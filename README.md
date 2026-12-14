@@ -99,8 +99,7 @@ It's developed with [Typescript](https://www.typescriptlang.org/) and has huge b
         - [x] [DateControl](src/controls/date.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/date)
           - [x] option `sync` to sync with TimeControl
           - [x] option `multiple`
-          - [ ] DateTimeControl
-          - [ ] DateRangeControl
+          - [x] option 'range'
     - [x] [CalendarControl](src/controls/calendar.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/calendar)
     - [x] [LevelControl (slider/range, progress bar)](src/controls/level.ts) [**demo**](https://yegorich555.github.io/web-ui-pack/control/level)
     - [ ] FileControl
